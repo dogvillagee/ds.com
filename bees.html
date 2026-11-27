@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Daniel's bees</title>
   <meta name="description" content="Daniel's beekeeping: a low-poly hive, a swarm that follows your cursor, and a year in the apiary.">
-  <link rel="icon" href="/favicon.svg">
+  <link rel="icon" href="favicon.svg">
 </head>
 <body class="page-bees">
   <main>
@@ -13,17 +13,23 @@
       <canvas class="gl" aria-label="A low-poly honeycomb with a hive and a swarm of bees. Bees follow your cursor. Click cells to fill them with honey. Click the hive to wake more bees."></canvas>
       <div class="hero-copy">
         <h1 class="display">Keeping<br>bees.</h1>
-        <p class="lede">The bees follow your cursor. Click the comb to cap it with honey, then harvest it from the Tweak window.</p>
-        <p class="hud"><span data-capped></span><span data-jars>0 jars harvested</span></p>
+        <p class="lede">The bees follow your cursor. Click the comb and they cap it with honey. Knock on the hive and more come out.</p>
+        <p class="hud"><span data-capped></span></p>
       </div>
     </section>
     <div class="content">
-      <img class="deco-bee b1" src="/renders/bee.png" alt="" aria-hidden="true">
-      <img class="deco-bee b2" src="/renders/bee.png" alt="" aria-hidden="true">
-      <img class="deco-bee b3" src="/renders/bee.png" alt="" aria-hidden="true">
+      <img class="deco-bee b1" src="renders/bee.png" alt="" aria-hidden="true">
+      <img class="deco-bee b2" src="renders/bee.png" alt="" aria-hidden="true">
+      <img class="deco-bee b3" src="renders/bee.png" alt="" aria-hidden="true">
       <section class="section">
         <h2>The hives</h2>
+        <div class="hive-layout">
+        <figure class="apiary">
+          <video src="videos/apiary.mp4" poster="renders/apiary.png" muted loop playsinline autoplay preload="metadata"></video>
+          <figcaption>The apiary, modelled in Blender. <a href="blender.html">More models</a></figcaption>
+        </figure>
         <div class="hives" data-hives></div>
+        </div>
       </section>
       <section class="section">
         <h2>A beekeeping year</h2>

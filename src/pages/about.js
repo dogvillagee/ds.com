@@ -1,7 +1,7 @@
 // About: a low-poly room. Every prop is clickable and opens a note.
-import { THREE, setupRenderer, autoResize, loadModel, flapWings, flatMat, tween } from "../shared/three-kit.js";
+import { THREE, setupRenderer, autoResize, loadModel, flapWings, flatMat, tween, lathePot } from "../shared/three-kit.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { mountNav, createTweak, makeWindow, reducedMotion, toast } from "../shared/ui.js";
+import { mountNav, makeWindow, reducedMotion, toast } from "../shared/ui.js";
 import { ROOM_NOTES, ABOUT_SECTIONS, ME } from "../content.js";
 
 mountNav();
@@ -108,7 +108,7 @@ const skyMat = flatMat("#BFD7EA", { emissive: "#BFD7EA", emissiveIntensity: 0.6 
   tex.colorSpace = THREE.SRGBColorSpace;
   const img = new Image();
   img.onload = () => { sx.drawImage(img, 40, 22, 330, 240); tex.needsUpdate = true; };
-  img.src = "/renders/diorama.png";
+  img.src = "renders/diorama.png";
   const mon = new THREE.Group();
   mon.add(at(box(1.9, 1.15, 0.1, "#1D2433"), 0, 0, 0));
   const scr = at(new THREE.Mesh(new THREE.PlaneGeometry(1.78, 1.04), new THREE.MeshBasicMaterial({ map: tex })), 0, 0, 0.052);
@@ -221,7 +221,7 @@ const lampCone = new THREE.Mesh(new THREE.ConeGeometry(1.3, 3.2, 7, 1, true), ne
 
 // ---------------------------------------------------------------- poster (Blender render) + controller
 {
-  const tex = new THREE.TextureLoader().load("/renders/fox.png");
+  const tex = new THREE.TextureLoader().load("renders/fox.png");
   tex.colorSpace = THREE.SRGBColorSpace;
   const g = new THREE.Group();
   g.add(at(box(1.7, 2.2, 0.06, "#1D2433"), 0, 0, 0));
@@ -245,6 +245,19 @@ const lampCone = new THREE.Mesh(new THREE.ConeGeometry(1.3, 3.2, 7, 1, true), ne
   g.rotation.y = -0.2;
   prop("synth", g);
   g.userData.knobs = knobs;
+}
+
+// a pot from the wheel, on the desk, holding pens
+{
+  const g = lathePot("jar", "#4F9DA6", 0.5);
+  for (const [x, c] of [[-0.05, "#FF7B54"], [0.06, "#1D2433"], [0, "#FFC53D"]]) {
+    const pen = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.9, 5), flatMat(c));
+    pen.position.set(x * 2, 0.55, x);
+    pen.rotation.z = x * 2;
+    g.add(pen);
+  }
+  g.position.set(1.65, 1.57, -3.35);
+  prop("pot", g);
 }
 
 // a bee that wanders around the lamp
@@ -326,7 +339,7 @@ function openNote(key, e) {
 // Each prop does a little something when clicked.
 function react(key) {
   const p = props[key];
-  if (key === "lamp") tweak.set("lamp", !tweak.state.lamp);
+  if (key === "lamp") { lights.lamp = !lights.lamp; applyRoom(); }
   if (key === "books") p.userData.books.forEach((b, i) => {
     const y0 = b.position.y;
     setTimeout(() => tween(300, k => { b.position.y = y0 + Math.sin(k * Math.PI) * 0.2; }), i * 18);
@@ -335,7 +348,8 @@ function react(key) {
   if (key === "jar") { const y0 = p.position.y; tween(500, k => { p.position.y = y0 + Math.sin(k * Math.PI) * 0.4; p.rotation.y = k * Math.PI * 2; }); addBee(); }
   if (key === "plant") waterPlant();
   if (key === "computer") toast("Render at 63%. Still.");
-  if (key === "window") tweak.set("night", !tweak.state.night);
+  if (key === "window") { lights.night = !lights.night; applyRoom(); }
+  if (key === "pot") { const y0 = p.position.y; tween(500, k => { p.position.y = y0 + Math.sin(k * Math.PI) * 0.3; p.rotation.y = k * Math.PI * 2; }); }
 }
 
 let growth = 1;
@@ -346,35 +360,21 @@ function waterPlant() {
   if (growth === 2.5) toast("That's as big as it gets.");
 }
 
-// ---------------------------------------------------------------- tweak
-const WALLS = { peach: ["#F6EBDD", "#F3D9C9"], sage: ["#E3EAD5", "#DDE8C9"], sky: ["#E1ECF6", "#CFE0F0"], lilac: ["#ECE4F6", "#DCD0F0"] };
-const FLOORS = { oak: "#B5651D", walnut: "#6B3E22", birch: "#D9B98C" };
-const tweak = createTweak({
-  id: "about",
-  title: "Tweak the room",
-  controls: [
-    { type: "choice", key: "wall", label: "Walls", value: "peach", options: Object.entries(WALLS).map(([k, v]) => ({ value: k, label: k[0].toUpperCase() + k.slice(1), colors: v })) },
-    { type: "choice", key: "floor", label: "Floor", value: "oak", options: Object.entries(FLOORS).map(([k, v]) => ({ value: k, label: k[0].toUpperCase() + k.slice(1), colors: [v] })) },
-    { type: "toggle", key: "lamp", label: "Lamp on", value: false },
-    { type: "toggle", key: "night", label: "Night outside", value: false },
-    { type: "button", label: "Water the plant", action: () => waterPlant() },
-    { type: "button", label: "Let a bee in", ghost: true, action: () => addBee() },
-  ],
-  onChange: s => {
-    wallMat.color.set(WALLS[s.wall][0]);
-    stage.style.background = WALLS[s.wall][1];
-    floorMat.color.set(FLOORS[s.floor]);
-    const on = s.lamp;
-    lampLight.intensity = on ? 40 : 0;
-    lampCone.material.opacity = on ? 0.16 : 0;
-    props.lamp.userData.bulb.material.emissiveIntensity = on ? 2 : 0;
-    skyMat.color.set(s.night ? "#1B2550" : "#BFD7EA");
-    skyMat.emissive.set(s.night ? "#1B2550" : "#BFD7EA");
-    sun.intensity = s.night ? 0.25 : 2.2;
-    hemi.intensity = s.night ? 0.45 : 1.7;
-    props.window.userData.ball.material.color.set(s.night ? "#2F6690" : "#7FB069");
-  },
-});
+// ---------------------------------------------------------------- room state (changed by clicking props)
+const lights = { lamp: false, night: false };
+function applyRoom() {
+  const on = lights.lamp;
+  lampLight.intensity = on ? 40 : 0;
+  lampCone.material.opacity = on ? 0.16 : 0;
+  props.lamp.userData.bulb.material.emissiveIntensity = on ? 2 : 0;
+  skyMat.color.set(lights.night ? "#1B2550" : "#BFD7EA");
+  skyMat.emissive.set(lights.night ? "#1B2550" : "#BFD7EA");
+  sun.intensity = lights.night ? 0.25 : 2.2;
+  hemi.intensity = lights.night ? 0.45 : 1.7;
+  props.window.userData.ball.material.color.set(lights.night ? "#2F6690" : "#7FB069");
+}
+stage.style.background = "#F3D9C9";
+applyRoom();
 
 // ---------------------------------------------------------------- page copy
 document.querySelector("[data-tagline]").textContent = ME.tagline;

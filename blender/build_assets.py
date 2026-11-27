@@ -542,6 +542,25 @@ def diorama():
     return root("diorama", parts)
 
 
+def apiary():
+    """Two hives, a skep, a flower meadow and a few bees on a hex island."""
+    parts = [island_base(2.6)]
+    parts.append(place(hive(), (-0.9, 0.6, 0), 0.3, 0.6))
+    parts.append(place(hive(), (0.5, 1.2, 0), -0.2, 0.6))
+    parts.append(place(skep(), (1.5, -0.3, 0), 0.5, 0.5))
+    parts.append(place(birch(31, 1.1), (-1.8, -0.5, 0), 0))
+    parts.append(place(oak(32, 0.9), (1.7, 1.2, 0), 0))
+    rnd = random.Random(5)
+    petals = ["#B48CF2", "#B48CF2", "#FFFFFF", "#FF7B54", "#FFC53D"]
+    for i in range(26):
+        a, rr = rnd.random() * math.tau, rnd.uniform(0.5, 2.3)
+        parts.append(place(flower(60 + i, 0.75, rnd.choice(petals)), (math.cos(a) * rr, math.sin(a) * rr - 0.4, 0), a))
+    for i in range(6):
+        b = bee(animate=False)
+        parts.append(place(b, (rnd.uniform(-1.6, 1.6), rnd.uniform(-1.6, 1.0), rnd.uniform(0.9, 1.8)), rnd.random() * 6, 0.35))
+    return root("apiary", parts)
+
+
 # ---------------------------------------------------------------- scene / io
 
 
@@ -660,9 +679,9 @@ ASSETS = {
     "pine": lambda: pine(1, 1.2), "oak": lambda: oak(3, 1.1), "birch": lambda: birch(4, 1.0),
     "rock": lambda: rock(5, 1.0), "mushroom": lambda: mushroom(7, 1.0),
     "flower": lambda: flower(9, 1.0), "diorama": diorama,
-    "rabbit": rabbit, "hedgehog": hedgehog, "owl": owl, "frog": frog,
+    "rabbit": rabbit, "hedgehog": hedgehog, "owl": owl, "frog": frog, "apiary": apiary,
 }
-TURNTABLES = ["diorama", "fox", "deer", "bee", "hive", "skep", "rabbit", "hedgehog", "owl", "frog"]
+TURNTABLES = ["diorama", "fox", "deer", "bee", "hive", "skep", "rabbit", "hedgehog", "owl", "frog", "apiary"]
 
 for name, fn in ASSETS.items():
     if ONLY and name not in ONLY:

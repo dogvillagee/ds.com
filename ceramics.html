@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daniel's ceramics</title>
+  <meta name="description" content="Daniel's ceramics: pots thrown on the wheel, glazed and fired, shown in a low-poly studio.">
+  <link rel="icon" href="favicon.svg">
+</head>
+<body class="page-ceramics">
+  <main>
+    <section class="stage">
+      <canvas class="gl" aria-label="A low-poly pottery studio with a spinning wheel, a shelf of finished pots and a kiln. Click a pot on the shelf to throw it on the wheel."></canvas>
+      <div class="hero-copy">
+        <h1 class="display">Thrown<br>by hand.</h1>
+        <p class="lede">Clay, a wheel and a kiln. Click a pot on the shelf and it gets thrown again on the wheel.</p>
+        <p class="hud"><span data-piece></span></p>
+      </div>
+    </section>
+    <div class="content">
+      <section class="section">
+        <h2>On the shelf</h2>
+        <p>Each piece is thrown on the wheel, trimmed when leather-hard, bisque fired, glazed, then fired again.</p>
+        <div class="pieces" data-pieces></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/src/pages/ceramics.js"></script>
+</body>
+</html>

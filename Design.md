@@ -4,7 +4,7 @@ The source of truth for how the site looks and feels. Read before every change; 
 
 ## Idea
 
-A personal "about me" world. The site is a small low-poly planet. Every page is a different biome on that planet, and every biome has its own palette, but all share one language: flat-shaded low-poly geometry, hard facets, no smooth gradients on 3D surfaces, chunky friendly UI.
+A personal "about me" world. The site is a small low-poly planet: a metaphor for Daniel's world and interests, not a toy to edit. Every page is a different biome on that planet, and every biome has its own palette, but all share one language: flat-shaded low-poly geometry, hard facets, no smooth gradients on 3D surfaces, chunky friendly UI.
 
 References the owner likes: PostHog (playful, toy-like UI, windows you can drag, humour in copy), Vince Lee (3D-first portfolio, the scene *is* the navigation), megacorp.ai (low-poly retro 3D, faceted shapes).
 
@@ -12,7 +12,7 @@ References the owner likes: PostHog (playful, toy-like UI, windows you can drag,
 
 1. **Facets, always.** `flatShading: true` on every Three.js material. Blender assets use flat shading and low face counts (most props under 2k tris).
 2. **The scene is the nav.** Every page opens with a 3D scene that has things to click. The text nav exists, but the 3D one is the fun one.
-3. **Everything is tweakable.** Each page has a "Tweak" window (bottom-right, draggable) with sliders, swatches and toggles that change the scene live. Tweaks persist per page in `localStorage`.
+3. **Look, don't edit.** No customisation panels, sliders or "build your own". Visitors explore and poke (spin, click, hover, things react), but the world stays Daniel's. (Changed 2026-11-27 at the owner's request; the old Tweak windows were removed.)
 4. **One bold thing per page.** The 3D scene is the bold thing. Text and UI around it stay quiet.
 5. **Motion answers people.** Ambient motion is slow (planet spin, bee drift). Fast motion only happens after a click or drag.
 6. **Respect `prefers-reduced-motion`.** Stop auto-rotation and swarm motion; keep everything clickable.
@@ -45,17 +45,18 @@ UI chrome: 2px ink outlines, hard offset shadow `4px 4px 0 var(--ink)`, radius 1
 | Blender | Meadow | `#DDE8C9` | moss `#3E6B48`, bark `#7A4E2D` | `#FF7B54` (Blender orange-ish) | outdoorsy gallery |
 | TouchDesigner | Signal | `#16122B` | violet `#5B3FD9`, cyan `#3EE6E0` | `#FF4FA3` | the only dark page, glowing |
 | Beekeeping | Hive | `#FFE7A3` | honey `#F2A900`, comb `#C77D0A`, bee `#2B2118` | `#FFFFFF` | sunny, buzzing |
+| Ceramics | Studio | `#CFE0DB` (celadon) | clay `#B5532A`, slip `#9C8C7C`, wheel `#3A5A8C` | `#4F9DA6` | calm, hands-on |
 
 ## Layout
 
 ```
 +------------------------------------------------------+
-| (logo chip)        [home][about][blender][td][bees]   |  floating chip nav
+| (logo chip)  [planet][about][blender][td][bees][clay] |  floating chip nav
 |                                                      |
 |            full-bleed 3D scene (canvas)              |
 |                                                      |
 | big condensed title                                  |
-| one short line                       [Tweak window]  |
+| one short line                                       |
 +------------------------------------------------------+
 | content sections below the fold (left aligned, 64ch) |
 ```
@@ -71,15 +72,17 @@ UI chrome: 2px ink outlines, hard offset shadow `4px 4px 0 var(--ink)`, radius 1
 
 ## Interaction inventory
 
-- Home: drag to spin; click a landmark (cabin, fox+deer, signal tower, hives) or its label to fly there; click bare land to plant a Blender asset; Tweak: palette, sea level, mountains, time of day, spin, orbiting bees, clouds, new planet.
-- About: every prop opens a note and does a small thing (lamp toggles, books bounce, honey jar lets a bee in, plant grows); Tweak: walls, floor, lamp, night, water plant.
-- Blender: pick an asset in the toolbar, click grass to place it; click animals to hop; Tweak: material/clay shading, wireframe, sun, backdrop, turntable, undo. Gallery cards play turntables on hover and open an inspector (live GLB, triangle count, wireframe, clay, tint, download).
-- TouchDesigner: network window switches pieces (keys 1-5); per-piece parameter window; mic + camera buttons.
-- Bees: swarm follows cursor; click comb to cap honey; click hive for more bees; Tweak: bees, wander, honey type, smoke, harvest. Seasons picker and flip-cell facts below.
+- Home: drag to spin; click a landmark (cabin, fox+deer, signal tower, hives, kiln) or its label to fly there. No clouds. Fixed seed, palette and time of day.
+- About: every prop opens a note and does a small thing (lamp toggles, window toggles night, books bounce, honey jar lets a bee in, plant grows, pot spins).
+- Blender: fixed meadow island with every animal; click animals to hop. Gallery cards play turntables on hover and open an inspector (live GLB, triangle count, wireframe, spin, download).
+- TouchDesigner: network window switches pieces (keys 1-5); pieces run at their tuned values; mic / camera buttons when a piece listens to them.
+- Bees: swarm follows cursor; click comb to cap honey; click hive for more bees. Seasons picker and flip-cell facts below.
+- Ceramics: spinning wheel; click a pot on the shelf (or a card below) and it is thrown again on the wheel; kiln glows.
 - Everywhere: hex-tile page transition in the destination page's colour.
 
 ## Decisions log
 
 - 2026-11-26: first build. Planet home, five biomes, Tweak windows, Blender-generated GLBs.
 - 2026-11-27: added rabbit, hedgehog, owl, frog; hex page transitions; TD reel videos; Tweak/network windows hide when the 3D stage scrolls out of view.
+- 2026-11-27 (owner feedback): removed clouds and every Tweak/customise control; added Ceramics page + kiln landmark; site made fully relative-path for GitHub Pages; phone nav fits six items.
 - TD palettes are 3-colour swatch cycles (same in GLSL and on CPU) so the swatch shown is the colour you get.

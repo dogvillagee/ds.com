@@ -1,12 +1,13 @@
 // Blender: a meadow sandbox built from the Blender assets, a gallery, an inspector and turntable videos.
 import { THREE, setupRenderer, autoResize, loadModel, flapWings, flatMat, tween } from "../shared/three-kit.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { mountNav, createTweak, makeWindow, reducedMotion, toast } from "../shared/ui.js";
+import { mountNav, makeWindow, reducedMotion } from "../shared/ui.js";
 
 mountNav();
 
 export const ASSETS = [
   { key: "diorama", name: "Meadow island", note: "Everything below, arranged on one floating hex.", video: true },
+  { key: "apiary", name: "Apiary island", note: "Two hives, a skep and a lot of lavender.", video: true },
   { key: "fox", name: "Fox", note: "Twelve-ish shapes and a very proud tail.", video: true, place: true },
   { key: "deer", name: "Deer", note: "Antlers are eight cylinders. Spots are optional.", video: true, place: true },
   { key: "bee", name: "Honeybee", note: "Five abdomen bands and wings that flap in the browser.", video: true, place: true },
@@ -55,87 +56,39 @@ scene.add(hemi, sun);
 
 const world = new THREE.Group();
 scene.add(world);
-let ground; // raycast target
-const placed = [];
-const critters = []; // things that idle-animate
-const clayMat = flatMat("#E9E6DF");
+const critters = []; // animals: idle bob, hop when clicked
+const KINDS = ["fox", "deer", "bee", "rabbit", "hedgehog", "owl", "frog"];
 
 loadModel("diorama").then(d => {
   world.add(d);
-  d.traverse(o => {
-    if (o.name === "island_ground") ground = o;
-    if (/^(fox|deer)$/.test(o.name)) critters.push({ obj: o, kind: o.name, base: o.position.clone(), phase: Math.random() * 9 });
-    if (o.name === "bee") critters.push({ obj: o, kind: "bee", base: o.position.clone(), phase: 0 });
-  });
-  remember(d);
-  applyLook();
+  d.traverse(o => { if (KINDS.includes(o.name)) critters.push({ obj: o, kind: o.name, base: o.position.clone(), phase: Math.random() * 9 }); });
+});
+// The newer animals live on the meadow too.
+[["rabbit", 1.1, 0.9, -1.2, 0.5], ["hedgehog", -1.6, -1.2, 0.8, 0.5], ["frog", 1.2, 0.9, 0.9, 0.38], ["owl", 2.2, -0.2, -0.6, 0.45]].forEach(async ([k, x, z, ry, s]) => {
+  const m = await loadModel(k);
+  m.position.set(x, k === "frog" ? 0.04 : 0, z);
+  m.rotation.y = ry;
+  m.scale.setScalar(s);
+  world.add(m);
+  critters.push({ obj: m, kind: k, base: m.position.clone(), phase: Math.random() * 9 });
 });
 
-// Remember original materials so clay / wire modes can be toggled off.
-function remember(root) {
-  root.traverse(o => { if (o.isMesh && !o.userData.orig) o.userData.orig = o.material; });
-}
-
-// palette toolbar
-const bar = document.querySelector("[data-palette]");
-let tool = "fox";
-for (const a of ASSETS.filter(a => a.place)) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "tool";
-  b.setAttribute("aria-pressed", a.key === tool);
-  b.title = `Place ${a.name.toLowerCase()}`;
-  b.innerHTML = `<img src="/renders/${a.key}.png" alt="" width="44" height="44"><span>${a.name}</span>`;
-  b.addEventListener("click", () => {
-    tool = a.key;
-    bar.querySelectorAll(".tool").forEach(x => x.setAttribute("aria-pressed", x === b));
-  });
-  bar.append(b);
-}
-
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
-function hit(e, objs) {
+function pickCritter(e) {
   const r = canvas.getBoundingClientRect();
   mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(mouse, camera);
-  return ray.intersectObjects(objs, true)[0];
+  const hit = ray.intersectObjects(critters.map(c => c.obj), true)[0];
+  if (!hit) return null;
+  return critters.find(cr => { for (let p = hit.object; p; p = p.parent) if (p === cr.obj) return true; return false; });
 }
-const ghost = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.02, 6), new THREE.MeshBasicMaterial({ color: 0xff7b54, transparent: true, opacity: 0.6 }));
-ghost.visible = false;
-scene.add(ghost);
-
-canvas.addEventListener("pointermove", e => {
-  const g = ground && hit(e, [ground]);
-  ghost.visible = !!g && g.face.normal.y > 0.5;
-  if (ghost.visible) ghost.position.copy(g.point).add(new THREE.Vector3(0, 0.02, 0));
-  const c = hit(e, critters.map(c => c.obj));
-  canvas.style.cursor = c ? "pointer" : ghost.visible ? "copy" : "";
-});
+canvas.addEventListener("pointermove", e => { canvas.style.cursor = pickCritter(e) ? "pointer" : ""; });
 let down;
 canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
-canvas.addEventListener("pointerup", async e => {
+canvas.addEventListener("pointerup", e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
-  // Click an animal: it hops. Click grass: place the selected asset.
-  const c = hit(e, critters.map(c => c.obj));
-  if (c) {
-    let o = c.object;
-    const cr = critters.find(cr => { let p = o; while (p) { if (p === cr.obj) return true; p = p.parent; } return false; });
-    if (cr) return hop(cr);
-  }
-  const g = ground && hit(e, [ground]);
-  if (!g || g.face.normal.y < 0.5) return;
-  const m = await loadModel(tool);
-  const s = { fox: 0.55, deer: 0.55, bee: 0.5, hive: 0.55, skep: 0.6, rabbit: 0.5, hedgehog: 0.5, owl: 0.5, frog: 0.45 }[tool] ?? 1;
-  m.position.copy(g.point);
-  if (tool === "bee") m.position.y += 1 + Math.random() * 0.6;
-  m.rotation.y = Math.random() * Math.PI * 2;
-  world.add(m);
-  remember(m);
-  applyLook();
-  placed.push(m);
-  if (["fox", "deer", "bee", "rabbit", "hedgehog", "owl", "frog"].includes(tool)) critters.push({ obj: m, kind: tool, base: m.position.clone(), phase: Math.random() * 9 });
-  await tween(reducedMotion ? 1 : 350, k => m.scale.setScalar(s * (k < 0.7 ? k / 0.7 * 1.15 : 1.15 - (k - 0.7) / 0.3 * 0.15)));
-  document.querySelector("[data-count]").textContent = `${placed.length} placed`;
+  const cr = pickCritter(e);
+  if (cr) hop(cr);
 });
 
 function hop(cr) {
@@ -148,69 +101,10 @@ function hop(cr) {
   }).then(() => { cr.hopping = false; });
 }
 
-function undo() {
-  const m = placed.pop();
-  if (!m) return toast("Nothing left to undo.");
-  world.remove(m);
-  const i = critters.findIndex(c => c.obj === m);
-  if (i >= 0) critters.splice(i, 1);
-  document.querySelector("[data-count]").textContent = `${placed.length} placed`;
-}
-
-// ---------------------------------------------------------------- look modes
-let look = { mode: "color", wire: false };
-function applyLook() {
-  world.traverse(o => {
-    if (!o.isMesh || !o.userData.orig) return;
-    const orig = o.userData.orig;
-    if (look.mode === "clay") o.material = orig.transparent ? orig : clayMat;
-    else o.material = orig;
-  });
-  wireOverlay(look.wire);
-}
-const wires = [];
-function wireOverlay(on) {
-  wires.forEach(w => w.parent?.remove(w));
-  wires.length = 0;
-  if (!on) return;
-  const mat = new THREE.LineBasicMaterial({ color: 0x1d2433, transparent: true, opacity: 0.35 });
-  world.traverse(o => {
-    if (!o.isMesh || o.userData.isWire) return;
-    const w = new THREE.LineSegments(new THREE.WireframeGeometry(o.geometry), mat);
-    w.userData.isWire = true;
-    o.add(w);
-    wires.push(w);
-  });
-}
-
-const BGS = { meadow: "#DDE8C9", dusk: "#F3C6A8", studio: "#E9E6DF", night: "#1E2A3A" };
-createTweak({
-  id: "blender",
-  title: "Tweak the meadow",
-  controls: [
-    { type: "choice", key: "mode", label: "Viewport shading", value: "color", options: [
-      { value: "color", label: "Material" }, { value: "clay", label: "Clay" },
-    ] },
-    { type: "toggle", key: "wire", label: "Show wireframe", value: false },
-    { type: "range", key: "sun", label: "Sun angle", min: 0, max: 360, step: 1, value: 40, unit: "°" },
-    { type: "range", key: "height", label: "Sun height", min: 10, max: 85, step: 1, value: 50, unit: "°" },
-    { type: "choice", key: "bg", label: "Backdrop", value: "meadow", options: Object.entries(BGS).map(([k, v]) => ({ value: k, label: k[0].toUpperCase() + k.slice(1), colors: [v] })) },
-    { type: "toggle", key: "spin", label: "Turntable", value: false },
-    { type: "button", label: "Undo last", action: () => undo() },
-  ],
-  onChange: s => {
-    look = { mode: s.mode, wire: s.wire };
-    applyLook();
-    const a = THREE.MathUtils.degToRad(s.sun), h = THREE.MathUtils.degToRad(s.height);
-    sun.position.set(Math.cos(a) * Math.cos(h) * 12, Math.sin(h) * 12, Math.sin(a) * Math.cos(h) * 12);
-    stage.style.background = BGS[s.bg];
-    document.body.classList.toggle("dark-stage", s.bg === "night");
-    hemi.intensity = s.bg === "night" ? 0.5 : 1.2;
-    sun.intensity = s.bg === "night" ? 1.0 : 2.6;
-    sun.color.set(s.bg === "dusk" ? "#FFC09A" : s.bg === "night" ? "#9DB4FF" : "#FFFFFF");
-    controls.autoRotate = s.spin && !reducedMotion;
-  },
-});
+sun.position.set(7, 9, 6);
+stage.style.background = "#DDE8C9";
+controls.autoRotate = !reducedMotion;
+controls.autoRotateSpeed = 0.35;
 
 let last = performance.now(), t = 0;
 renderer.setAnimationLoop(() => {
@@ -237,8 +131,8 @@ for (const a of ASSETS) {
   card.className = "asset-card";
   card.innerHTML = `
     <span class="asset-media">
-      <img src="/renders/${a.key}.png" alt="" loading="lazy">
-      ${a.video ? `<video src="/videos/${a.key}.mp4" muted loop playsinline preload="none"></video>` : ""}
+      <img src="renders/${a.key}.png" alt="" loading="lazy">
+      ${a.video ? `<video src="videos/${a.key}.mp4" muted loop playsinline preload="none"></video>` : ""}
     </span>
     <span class="asset-meta"><strong></strong><span></span></span>`;
   card.querySelector("strong").textContent = a.name;
@@ -263,10 +157,8 @@ function inspect(a) {
       <p class="stat"><strong data-tris>…</strong> triangles</p>
       <p class="stat"><strong data-mats>…</strong> materials</p>
       <label class="toggle-row"><input type="checkbox" data-wire> Wireframe</label>
-      <label class="toggle-row"><input type="checkbox" data-clay> Clay</label>
       <label class="toggle-row"><input type="checkbox" data-spin checked> Spin</label>
-      <label>Tint<input type="color" value="#ffffff" data-tint></label>
-      <a class="btn ghost" href="/models/${a.key}.glb" download>Download .glb</a>
+      <a class="btn ghost" href="models/${a.key}.glb" download>Download .glb</a>
     </div>`;
   const w = makeWindow({ title: a.name, body });
   w.win.classList.add("inspector-win");
@@ -304,10 +196,7 @@ function inspect(a) {
     ctl.update();
     m.traverse(o => {
       if (!o.isMesh) return;
-      o.userData.orig = o.material;
-      o.material = o.material.clone(); // tint per inspector without touching the shared one
-      o.userData.own = o.material;
-      mats.add(o.userData.orig);
+      mats.add(o.material);
       tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
     });
     body.querySelector("[data-tris]").textContent = Math.round(tris).toLocaleString();
@@ -321,11 +210,6 @@ function inspect(a) {
       if (o.isMesh) { const l = new THREE.LineSegments(new THREE.WireframeGeometry(o.geometry), new THREE.LineBasicMaterial({ color: 0x1d2433 })); o.add(l); wire.push(l); }
     });
   });
-  const clay = flatMat("#E9E6DF");
-  q("[data-clay]").addEventListener("change", e => model?.traverse(o => { if (o.isMesh) o.material = e.target.checked ? clay : o.userData.own; }));
-  q("[data-tint]").addEventListener("input", e => model?.traverse(o => {
-    if (o.isMesh && o.userData.own) o.userData.own.color.copy(o.userData.orig.color).multiply(new THREE.Color(e.target.value));
-  }));
   let tt = 0;
   r.setAnimationLoop(() => { ctl.update(); if (a.key === "bee" && model) flapWings(model, (tt += 0.016)); r.render(sc, cam); });
   const close = () => { r.setAnimationLoop(null); r.dispose(); w.win.remove(); backdrop.remove(); inspector = null; removeEventListener("keydown", esc); };
@@ -341,7 +225,7 @@ function inspect(a) {
 const reel = document.querySelector("[data-reel]");
 for (const a of ASSETS.filter(a => a.video)) {
   const fig = document.createElement("figure");
-  fig.innerHTML = `<video src="/videos/${a.key}.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption></figcaption>`;
+  fig.innerHTML = `<video src="videos/${a.key}.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption></figcaption>`;
   fig.querySelector("figcaption").textContent = a.name;
   if (reducedMotion) fig.querySelector("video").removeAttribute("autoplay");
   reel.append(fig);

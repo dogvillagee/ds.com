@@ -4,7 +4,9 @@ Instructions for Claude working on this repo. Read this and `Design.md` before e
 
 ## What this is
 
-Daniel's personal "about me" site: a low-poly 3D world. Pages: Home (planet), About, Blender, TouchDesigner, Beekeeping.
+Daniel's personal "about me" site: a low-poly 3D world. Pages: Home (planet), About, Blender, TouchDesigner, Beekeeping, Ceramics.
+
+Live at https://dogvillagee.github.io/ds.com/ (repo `dogvillagee/ds.com`). Every push to `main` deploys via `.github/workflows/deploy.yml`.
 
 ## Stack
 
@@ -18,14 +20,16 @@ Daniel's personal "about me" site: a low-poly 3D world. Pages: Home (planet), Ab
 - Then `sh blender/encode_videos.sh` turns `blender/_frames/<name>/` into `public/videos/<name>.mp4`.
 - ffmpeg: use `node_modules/ffmpeg-static/ffmpeg.exe` (TouchDesigner's bundled ffmpeg has no libx264 or lavfi).
 - TD reel: open `/touch.html?capture`, call `__capture.select(key)` then `__capture.frame(dt, mx, my, down)` per frame, screenshot the canvas, encode at 30 fps. Don't edit files while capturing: Vite hot reload kills the run.
-- Personal copy lives in `src/content.js` (About) and `src/bees-content.js` (Bees). Edit there, not in page code.
+- Personal copy lives in `src/content.js` (About + Ceramics) and `src/bees-content.js` (Bees). Edit there, not in page code.
 - Keep GLBs small (Draco not used; low-poly keeps them tiny anyway).
 
 ## Rules
 
 - Follow `Design.md`. If a change breaks a rule there, update `Design.md` in the same change and log it.
 - Every 3D material: `flatShading: true`.
-- Every page gets a Tweak window built with `src/shared/tweak.js`. Don't hand-roll a new one.
+- No customisation UI (no Tweak panels, sliders, "build your own"). The owner wants the world to be a portrait, not a toy.
+- All URLs relative (`models/x.glb`, `about.html`), never `/x`: the site lives under `/ds.com/` on GitHub Pages. Vite `base` is `./`.
+- New page = HTML entry at repo root + `src/pages/<page>.js` + entry in `vite.config.js` inputs + `PAGES` in `src/shared/ui.js` + a landmark in `src/pages/home.js`.
 - Wrap all `localStorage` access in try/catch.
 - Check changes visually (Playwright screenshot) before calling them done.
 - Iterate only when the owner asks; log big decisions in `Design.md`.

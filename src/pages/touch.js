@@ -1,6 +1,6 @@
 // TouchDesigner page: one canvas, five live pieces, a network editor to switch between them.
 import * as THREE from "three";
-import { mountNav, createTweak, makeWindow, reducedMotion, toast, store } from "../shared/ui.js";
+import { mountNav, makeWindow, reducedMotion, toast, store } from "../shared/ui.js";
 import { PIECES } from "../touch/pieces.js";
 
 mountNav();
@@ -75,7 +75,7 @@ const net = document.createElement("div");
 net.className = "network";
 net.innerHTML = `<svg class="wires" aria-hidden="true"></svg>`;
 const nodeEls = {};
-let current = null, tweak = null;
+let current = null;
 function node({ key, op, family, label }, col, row, onClick) {
   const b = document.createElement(onClick ? "button" : "div");
   if (onClick) b.type = "button";
@@ -96,7 +96,9 @@ node({ key: "out", op: "out1", family: "TOP", label: "Output" }, 3, 3);
 const netWin = makeWindow({ title: "Network /project1", body: net, className: "net-win" });
 document.body.append(netWin.win);
 new IntersectionObserver(([e]) => netWin.win.classList.toggle("away", !e.isIntersecting), { threshold: 0.25 }).observe(stage);
-netWin.min.addEventListener("click", () => netWin.win.classList.toggle("collapsed"));
+const setCollapsed = on => { netWin.win.classList.toggle("collapsed", on); netWin.min.textContent = on ? "+" : "–"; };
+netWin.min.addEventListener("click", () => setCollapsed(!netWin.win.classList.contains("collapsed")));
+if (innerWidth < 720) setCollapsed(true); // phones: keep the visual visible, network one tap away
 
 function setLive(key, on) { nodeEls[key]?.classList.toggle("live", on); drawWires(); }
 setLive("mouse", true);
@@ -120,12 +122,13 @@ function drawWires() {
 new ResizeObserver(drawWires).observe(net);
 
 // ---------------------------------------------------------------- switching pieces
-const params = {};
+// Each piece runs with the parameter values it was tuned to.
+const params = Object.fromEntries(PIECES.map(p => [p.key, Object.fromEntries(p.controls.map(c => [c.key, c.value]))]));
+const inputBtns = document.querySelector("[data-inputs]");
 function select(key) {
   const def = PIECES.find(p => p.key === key);
   if (current?.def === def) return;
   current?.inst.dispose();
-  tweak?.win.remove();
   const inst = def.create(renderer, ctx);
   current = { def, inst };
   store.set("touch:piece", key);
@@ -133,15 +136,10 @@ function select(key) {
   nodeEls[key].classList.add("active");
   document.querySelector("[data-piece-name]").textContent = def.name;
   document.querySelector("[data-piece-blurb]").textContent = def.blurb;
-  const extra = [];
-  if (def.uses.includes("audio")) extra.push({ type: "button", label: "Use microphone", action: useMic });
-  if (def.uses.includes("video")) extra.push({ type: "button", label: "Turn on camera", action: useCam });
-  tweak = createTweak({
-    id: `touch-${key}`,
-    title: `${def.op} parameters`,
-    controls: [...def.controls, ...extra],
-    onChange: s => { params[key] = s; },
-  });
+  inputBtns.replaceChildren();
+  const addBtn = (label, fn) => { const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = label; b.onclick = fn; inputBtns.append(b); };
+  if (def.uses.includes("audio")) addBtn("Use microphone", useMic);
+  if (def.uses.includes("video")) addBtn("Use camera", useCam);
   resize();
   drawWires();
 }

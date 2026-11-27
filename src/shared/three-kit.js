@@ -34,7 +34,7 @@ const cache = new Map();
 /** Loads a GLB once; returns a fresh clone each call (materials shared, flat-shaded). */
 export async function loadModel(name) {
   if (!cache.has(name)) {
-    cache.set(name, loader.loadAsync(`/models/${name}.glb`).then(gltf => {
+    cache.set(name, loader.loadAsync(`models/${name}.glb`).then(gltf => {
       gltf.scene.traverse(o => {
         if (o.isMesh) {
           o.castShadow = o.receiveShadow = true;
@@ -97,4 +97,31 @@ export function tween(ms, fn) {
     };
     requestAnimationFrame(step);
   });
+}
+
+// Pottery profiles as [radius, height] points from foot to rim, roughly 1 unit tall.
+export const POT_SHAPES = {
+  vase: [[0, 0], [0.28, 0], [0.32, 0.08], [0.42, 0.35], [0.38, 0.6], [0.2, 0.82], [0.17, 0.95], [0.22, 1.05]],
+  bowl: [[0, 0], [0.22, 0], [0.25, 0.05], [0.45, 0.22], [0.56, 0.42], [0.6, 0.5]],
+  jar: [[0, 0], [0.3, 0], [0.38, 0.1], [0.42, 0.4], [0.36, 0.62], [0.24, 0.7], [0.24, 0.78]],
+  mug: [[0, 0], [0.3, 0], [0.32, 0.05], [0.33, 0.7], [0.34, 0.75]],
+  bud: [[0, 0], [0.2, 0], [0.26, 0.15], [0.24, 0.35], [0.1, 0.55], [0.08, 0.7], [0.12, 0.76]],
+};
+
+/** A thrown pot: a lathe with few segments so it reads as low-poly. Mugs get a handle. */
+export function lathePot(shape, glaze, scale = 1, segments = 9) {
+  const pts = POT_SHAPES[shape].map(([r, y]) => new THREE.Vector2(r, y));
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.LatheGeometry(pts, segments), flatMat(glaze, { side: THREE.DoubleSide, roughness: 0.35 }));
+  body.castShadow = body.receiveShadow = true;
+  g.add(body);
+  if (shape === "mug") {
+    const h = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 4, 8, Math.PI), flatMat(glaze, { roughness: 0.35 }));
+    h.rotation.z = -Math.PI / 2;
+    h.position.set(0.33, 0.38, 0);
+    g.add(h);
+  }
+  g.scale.setScalar(scale);
+  g.userData.shape = shape;
+  return g;
 }

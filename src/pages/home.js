@@ -1,9 +1,9 @@
 // Home: a big low-poly planet. Landmarks on it are the navigation.
-import { THREE, setupRenderer, autoResize, loadModel, flapWings, flatMat, tween } from "../shared/three-kit.js";
+import { THREE, setupRenderer, autoResize, loadModel, flapWings, flatMat, tween, lathePot } from "../shared/three-kit.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { SimplexNoise } from "three/addons/math/SimplexNoise.js";
-import { mountNav, createTweak, reducedMotion, go as navigate, PAGES } from "../shared/ui.js";
+import { mountNav, reducedMotion, go as navigate, pageColor } from "../shared/ui.js";
 
 mountNav();
 
@@ -64,10 +64,7 @@ scene.add(stars);
 
 // ---------------------------------------------------------------- palettes
 const PALETTES = {
-  earth:  { deep: "#2F6690", shallow: "#3A86C8", sand: "#E6C79C", grass: "#7FB069", forest: "#4F8A4B", rock: "#8A817C", snow: "#F4F4F4", tree: null },
-  autumn: { deep: "#28536B", shallow: "#3D7A9E", sand: "#E9C46A", grass: "#D98E32", forest: "#B5532A", rock: "#7D6B5D", snow: "#FFF4E0", tree: ["#E07A2F", "#C4452D", "#F2B705"] },
-  alien:  { deep: "#3B1E54", shallow: "#6B3FA0", sand: "#F2A6C2", grass: "#3EE6E0", forest: "#1FA6A0", rock: "#5B3FD9", snow: "#FFE0F7", tree: ["#FF4FA3", "#B48CF2", "#3EE6E0"] },
-  ice:    { deep: "#1E3A5F", shallow: "#4A7FB0", sand: "#CFE3EF", grass: "#E8F1F7", forest: "#A9C8DE", rock: "#6F8496", snow: "#FFFFFF", tree: ["#2E5E4E", "#3E6B48"] },
+  earth: { deep: "#2F6690", shallow: "#3A86C8", sand: "#E6C79C", grass: "#7FB069", forest: "#4F8A4B", rock: "#8A817C", snow: "#F4F4F4" },
 };
 
 // ---------------------------------------------------------------- planet
@@ -174,19 +171,14 @@ function orientOn(obj, dir, p, scale, spin) {
   obj.scale.setScalar(scale);
 }
 
-async function instanced(name, transforms, tint) {
+async function instanced(name, transforms) {
   const src = await loadModel(name);
   src.updateMatrixWorld(true);
   const out = new THREE.Group();
   const m = new THREE.Matrix4(), base = new THREE.Object3D();
   src.traverse(o => {
     if (!o.isMesh) return;
-    let mat = o.material;
-    if (tint && /3E6B48|4F8A4B|6FA34F|86B35A|C9D86A/i.test("#" + mat.color.getHexString())) {
-      mat = mat.clone();
-      mat.color.set(tint[Math.abs(hashStr(name)) % tint.length]);
-    }
-    const im = new THREE.InstancedMesh(o.geometry, mat, transforms.length);
+    const im = new THREE.InstancedMesh(o.geometry, o.material, transforms.length);
     im.castShadow = true; im.receiveShadow = true;
     transforms.forEach((t, i) => {
       orientOn(base, t.dir, t.p, t.s, t.spin);
@@ -198,7 +190,6 @@ async function instanced(name, transforms, tint) {
   });
   return out;
 }
-const hashStr = s => [...s].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) | 0, 7);
 
 async function buildScatter(seed) {
   planet.remove(scatter);
@@ -218,16 +209,17 @@ async function buildScatter(seed) {
     else if (s.b === "grass" && r < 0.14) sets[r < 0.05 ? "birch" : r < 0.1 ? "oak" : "flower"].push({ ...t, s: r < 0.1 ? 0.3 + rand() * 0.12 : 0.6 });
     else if (s.b === "rock" && r < 0.22) sets[r < 0.12 ? "rock" : "pine"].push({ ...t, s: 0.32 + rand() * 0.25 });
   }
-  const groups = await Promise.all(Object.entries(sets).filter(([, v]) => v.length).map(([k, v]) => instanced(k, v, P.tree)));
+  const groups = await Promise.all(Object.entries(sets).filter(([, v]) => v.length).map(([k, v]) => instanced(k, v)));
   groups.forEach(g => scatter.add(g));
 }
 
 // ---------------------------------------------------------------- landmarks
 const LANDMARKS = [
-  { key: "about", label: "About me", href: "/about.html", pref: new THREE.Vector3(0.3, 0.6, 1) },
-  { key: "blender", label: "Blender work", href: "/blender.html", pref: new THREE.Vector3(1, 0.2, 0.2) },
-  { key: "touch", label: "TouchDesigner", href: "/touch.html", pref: new THREE.Vector3(-1, 0.3, 0.1) },
-  { key: "bees", label: "Beekeeping", href: "/bees.html", pref: new THREE.Vector3(0.1, -0.2, -1) },
+  { key: "about", label: "About me", href: "about.html", pref: new THREE.Vector3(0.3, 0.6, 1) },
+  { key: "blender", label: "Blender work", href: "blender.html", pref: new THREE.Vector3(1, 0.2, 0.2) },
+  { key: "touch", label: "TouchDesigner", href: "touch.html", pref: new THREE.Vector3(-1, 0.3, 0.1) },
+  { key: "bees", label: "Beekeeping", href: "bees.html", pref: new THREE.Vector3(0.1, -0.2, -1) },
+  { key: "ceramics", label: "Ceramics", href: "ceramics.html", pref: new THREE.Vector3(-0.3, -0.8, 0.5) },
 ];
 let landmarkDirs = [];
 const clickables = [];
@@ -334,13 +326,41 @@ async function beeSpot() {
   return g;
 }
 
+function kilnSpot() {
+  // bottle kiln, a wheel and a few pots drying in the sun
+  const g = new THREE.Group();
+  const kiln = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.75, 1.5, 8), flatMat("#B5532A"));
+  kiln.position.y = 0.75;
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.35, 0.6, 8), flatMat("#9C4524"));
+  neck.position.y = 1.8;
+  const door = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.45, 0.1), flatMat("#2B2118"));
+  door.position.set(0, 0.3, 0.62);
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.3, 0.05), flatMat("#FF9E3D", { emissive: "#FF7B1A", emissiveIntensity: 1.2 }));
+  glow.position.set(0, 0.28, 0.67);
+  g.add(kiln, neck, door, glow);
+  const pots = [["vase", "#4F9DA6", 0.85, 0.3], ["bowl", "#E8E2D4", 0.75, 0.75], ["jar", "#F2A900", -0.8, 0.5], ["bud", "#C96A4A", -0.65, 0.95]];
+  for (const [shape, c, x, z] of pots) { const p = lathePot(shape, c, 0.5); p.position.set(x, 0, z); g.add(p); }
+  const smoke = [];
+  for (let i = 0; i < 3; i++) {
+    const p = new THREE.Mesh(new THREE.IcosahedronGeometry(0.14, 0), flatMat("#DDD6CC", { transparent: true }));
+    g.add(p); smoke.push(p);
+  }
+  animated.push({ obj: g, fn: t => smoke.forEach((p, i) => {
+    const k = (t * 0.3 + i / 3) % 1;
+    p.position.set(Math.sin(k * 5 + i) * 0.12, 2.15 + k * 1.3, 0);
+    p.scale.setScalar(0.6 + k * 1.6);
+    p.material.opacity = 1 - k;
+  }) });
+  return g;
+}
+
 const pins = [];
 async function buildLandmarks() {
   planet.remove(landmarkGroup);
   landmarkGroup = new THREE.Group();
   planet.add(landmarkGroup);
   clickables.length = 0; animated.length = 0; pins.length = 0; landmarkDirs = [];
-  const builders = { about: cabin, blender: blenderSpot, touch: tower, bees: beeSpot };
+  const builders = { about: cabin, blender: blenderSpot, touch: tower, bees: beeSpot, ceramics: kilnSpot };
   for (const L of LANDMARKS) {
     const dir = findLand(L.pref, landmarkDirs);
     landmarkDirs.push(dir);
@@ -369,31 +389,7 @@ async function buildLandmarks() {
   }
 }
 
-// ---------------------------------------------------------------- clouds + orbiting bees
-const clouds = new THREE.Group();
-scene.add(clouds);
-function buildClouds(seed) {
-  clouds.clear();
-  const rand = rng(seed + 99);
-  const mat = flatMat("#FFFFFF", { transparent: true, opacity: 0.92, emissive: "#ffffff", emissiveIntensity: 0.25 });
-  for (let i = 0; i < 14; i++) {
-    const pivot = new THREE.Object3D();
-    pivot.rotation.set(rand() * 6, rand() * 6, rand() * 6);
-    const c = new THREE.Group();
-    const n = 3 + Math.floor(rand() * 3);
-    for (let k = 0; k < n; k++) {
-      const puff = new THREE.Mesh(new THREE.IcosahedronGeometry(0.35 + rand() * 0.35, 0), mat);
-      puff.position.set((k - n / 2) * 0.45, rand() * 0.3, rand() * 0.5);
-      puff.castShadow = true;
-      c.add(puff);
-    }
-    c.position.y = R + 3.6 + rand() * 1.0;
-    pivot.add(c);
-    pivot.userData.speed = 0.03 + rand() * 0.05;
-    clouds.add(pivot);
-  }
-}
-
+// ---------------------------------------------------------------- orbiting bees
 const flyers = new THREE.Group();
 planet.add(flyers);
 async function setBees(n) {
@@ -432,26 +428,8 @@ canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
 canvas.addEventListener("pointerup", e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
   const L = pick(e);
-  if (L) return go(L, landmarkGroup.children.find(o => o.userData.landmark === L));
-  plant(e);
+  if (L) go(L, landmarkGroup.children.find(o => o.userData.landmark === L));
 });
-
-// Click bare land to grow something from the Blender set there.
-const PLANTS = ["flower", "flower", "pine", "oak", "mushroom", "birch", "rabbit", "fox"];
-let planted = 0;
-async function plant(e) {
-  const hit = ray.intersectObject(planetMesh, false)[0];
-  if (!hit) return;
-  const dir = hit.point.clone().applyMatrix4(planet.matrixWorld.clone().invert()).normalize();
-  const s = surfacePoint(dir);
-  if (s.b === "deep" || s.b === "shallow") return;
-  const name = PLANTS[planted++ % PLANTS.length];
-  const m = await loadModel(name);
-  const size = { flower: 0.7, mushroom: 0.6, rabbit: 0.3, fox: 0.3 }[name] ?? 0.4;
-  orientOn(m, dir, s.p, 0.001, Math.random() * 6.28);
-  scatter.add(m);
-  tween(reducedMotion ? 1 : 450, k => m.scale.setScalar(size * (k < 0.7 ? k / 0.7 * 1.2 : 1.2 - (k - 0.7) / 0.3 * 0.2)));
-}
 
 async function go(L, obj) {
   if (flying) return;
@@ -467,26 +445,18 @@ async function go(L, obj) {
     look.lerpVectors(controls.target, target, k);
     camera.lookAt(look);
   });
-  navigate(L.href, PAGES.find(p => p.href === L.href)?.color);
+  navigate(L.href, pageColor(L.href));
 }
 addEventListener("pageshow", e => { if (e.persisted) { flying = false; controls.enabled = true; } });
 
-// ---------------------------------------------------------------- tweak
-let current = {};
-async function regenerate(seed) {
-  noise = new SimplexNoise({ random: rng(seed) });
-  buildPlanet();
-  await buildLandmarks();
-  await buildScatter(seed);
-  buildClouds(seed);
-}
-
+// ---------------------------------------------------------------- the world (fixed: it's a portrait, not a toy)
+const SEED = 4;
 function applySky(hour) {
   // hour 0..24 → sun angle, sky colours, star opacity
   const a = ((hour - 6) / 24) * Math.PI * 2;
   sun.position.set(Math.cos(a) * 40, Math.sin(a) * 30 + 8, 25);
   const day = THREE.MathUtils.smoothstep(Math.sin(a), -0.25, 0.35);
-  const dusk = 1 - Math.abs(Math.sin(a)) ;
+  const dusk = 1 - Math.abs(Math.sin(a));
   const top = new THREE.Color("#0E1630").lerp(new THREE.Color("#BFD7EA"), day);
   const bottom = new THREE.Color("#2A2350").lerp(new THREE.Color("#F7E3C4"), day).lerp(new THREE.Color("#FF9E6B"), dusk * day * 0.6);
   stage.style.background = `linear-gradient(180deg, #${top.getHexString()}, #${bottom.getHexString()})`;
@@ -494,44 +464,16 @@ function applySky(hour) {
   sun.color.set("#ffffff").lerp(new THREE.Color("#FFB37A"), dusk * 0.7);
   hemi.intensity = 0.45 + day * 0.9;
   stars.material.opacity = 1 - day;
-  document.body.classList.toggle("night", day < 0.4);
 }
 
-let seed = 4, regenT;
-const tweak = createTweak({
-  id: "home",
-  title: "Tweak the planet",
-  controls: [
-    { type: "choice", key: "palette", label: "Palette", value: "earth", options: [
-      { value: "earth", label: "Earth", colors: ["#2F6690", "#7FB069", "#E6C79C"] },
-      { value: "autumn", label: "Autumn", colors: ["#28536B", "#D98E32", "#B5532A"] },
-      { value: "alien", label: "Alien", colors: ["#3B1E54", "#3EE6E0", "#FF4FA3"] },
-      { value: "ice", label: "Ice", colors: ["#1E3A5F", "#E8F1F7", "#6F8496"] },
-    ] },
-    { type: "range", key: "sea", label: "Sea level", min: -0.3, max: 0.3, step: 0.01, value: 0.0 },
-    { type: "range", key: "height", label: "Mountains", min: 0.3, max: 2.5, step: 0.1, value: 1.3 },
-    { type: "range", key: "hour", label: "Time of day", min: 0, max: 24, step: 0.25, value: 11, unit: "h" },
-    { type: "range", key: "spin", label: "Spin", min: 0, max: 3, step: 0.1, value: 0.4 },
-    { type: "range", key: "bees", label: "Bees in orbit", min: 0, max: 16, step: 1, value: 5 },
-    { type: "toggle", key: "clouds", label: "Clouds", value: true },
-    { type: "button", label: "New planet", action: () => { tweak.set("seed", Math.floor(Math.random() * 1e6)); } },
-  ].concat([{ type: "hidden", key: "seed", value: 4 }]),
-  onChange: async (s, key) => {
-    current = s;
-    P = PALETTES[s.palette];
-    terrain = { sea: s.sea, height: s.height };
-    controls.autoRotateSpeed = s.spin;
-    controls.autoRotate = !reducedMotion && s.spin > 0;
-    clouds.visible = s.clouds;
-    applySky(s.hour);
-    setBees(s.bees);
-    if (key === null || ["palette", "sea", "height", "seed"].includes(key)) {
-      seed = s.seed;
-      clearTimeout(regenT);
-      regenT = setTimeout(() => regenerate(seed), key === null ? 0 : 120);
-    }
-  },
-});
+P = PALETTES.earth;
+terrain = { sea: 0, height: 1.3 };
+controls.autoRotate = !reducedMotion;
+applySky(10.5);
+setBees(6);
+noise = new SimplexNoise({ random: rng(SEED) });
+buildPlanet();
+buildLandmarks().then(() => buildScatter(SEED));
 
 // ---------------------------------------------------------------- loop
 let last = performance.now(), t = 0;
@@ -540,7 +482,6 @@ renderer.setAnimationLoop(() => {
   const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05); last = now; t += dt;
   if (!flying) controls.update();
   if (oceanMesh && !reducedMotion) animateOcean(t);
-  clouds.children.forEach(p => { p.rotation.y += p.userData.speed * dt * (reducedMotion ? 0 : 1); });
   flyers.children.forEach((p, i) => {
     if (!reducedMotion) p.rotateX(p.userData.speed * dt);
     flapWings(p.userData.bee, t + i);

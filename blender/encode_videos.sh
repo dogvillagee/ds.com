@@ -4,7 +4,7 @@ FF="node_modules/ffmpeg-static/ffmpeg.exe"
 cd "$(dirname "$0")/.." || exit 1
 for d in blender/_frames/*/; do
   n=$(basename "$d")
-  case $n in bee|hive|skep) bg=0xFFE7A3 ;; *) bg=0xDDE8C9 ;; esac
+  case $n in bee|hive|skep|apiary) bg=0xFFE7A3 ;; *) bg=0xDDE8C9 ;; esac
   "$FF" -y -loglevel error -framerate 24 -i "$d%04d.png" \
     -filter_complex "[0]split[a][b];[a]format=rgb24,drawbox=c=$bg:t=fill[bg];[bg][b]overlay,format=yuv420p" -c:v libx264 -crf 24 -preset slow -movflags +faststart \
     "public/videos/$n.mp4" && echo "encoded $n"

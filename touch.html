@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TouchDesigner signal room</title>
   <meta name="description" content="Live, TouchDesigner-style generative visuals: noise terrain, feedback loops, flow fields, instancing and a webcam hex mosaic. All playable in the browser.">
-  <link rel="icon" href="/favicon.svg">
+  <link rel="icon" href="favicon.svg">
 </head>
 <body class="page-touch">
   <main>
@@ -14,6 +14,7 @@
       <div class="hero-copy">
         <h1 class="display">Signal room.</h1>
         <p class="lede"><strong data-piece-name></strong><br><span data-piece-blurb></span></p>
+        <p class="input-btns" data-inputs></p>
       </div>
       <span class="fps" data-fps aria-hidden="true"></span>
     </section>
@@ -21,23 +22,23 @@
       <section class="section">
         <h2>Patching, not painting</h2>
         <p>TouchDesigner is a node-based tool for real-time visuals. You wire operators together: CHOPs carry numbers like sound levels and mouse position, TOPs carry images, SOPs and POPs carry geometry and particles. Change a parameter and the picture changes on the next frame.</p>
-        <p>The pieces above are rebuilt in the browser so you can play with them here. Pick one in the network window, then tweak its parameters. Keys 1 to 5 switch pieces.</p>
+        <p>The pieces above are rebuilt in the browser so you can play with them here. Pick one in the network window. Move, click and drag on it; some listen to your microphone or camera. Keys 1 to 5 switch pieces.</p>
       </section>
       <section class="section">
         <h2>Recorded reel</h2>
         <p>Eight seconds of each piece, rendered frame by frame.</p>
         <div class="reel td-reel">
-          <figure><video src="/videos/td-terrain.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Noise terrain</figcaption></figure>
-          <figure><video src="/videos/td-feedback.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Feedback loop</figcaption></figure>
-          <figure><video src="/videos/td-particles.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Flow field</figcaption></figure>
-          <figure><video src="/videos/td-instancing.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Instance field</figcaption></figure>
-          <figure><video src="/videos/td-mosaic.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Hex mosaic</figcaption></figure>
+          <figure><video src="videos/td-terrain.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Noise terrain</figcaption></figure>
+          <figure><video src="videos/td-feedback.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Feedback loop</figcaption></figure>
+          <figure><video src="videos/td-particles.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Flow field</figcaption></figure>
+          <figure><video src="videos/td-instancing.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Instance field</figcaption></figure>
+          <figure><video src="videos/td-mosaic.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Hex mosaic</figcaption></figure>
         </div>
       </section>
       <section class="section">
         <h2>Open them in TouchDesigner</h2>
         <p>This script rebuilds the same networks inside TouchDesigner. Open the Textport (Alt+T), then run it with <code>exec(open(r'path\to\build_networks.py').read())</code>.</p>
-        <p><a class="btn" href="/touchdesigner/build_networks.py" download>Download build_networks.py</a></p>
+        <p><a class="btn" href="touchdesigner/build_networks.py" download>Download build_networks.py</a></p>
       </section>
     </div>
   </main>

@@ -1,7 +1,7 @@
 // Bees: a honeycomb field, a hive and a swarm that follows the cursor. Click cells to fill them with honey.
 import { THREE, setupRenderer, autoResize, loadModel, flapWings, flatMat, tween } from "../shared/three-kit.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { mountNav, createTweak, reducedMotion, toast } from "../shared/ui.js";
+import { mountNav, reducedMotion, toast } from "../shared/ui.js";
 import { HIVES, SEASONS, FACTS } from "../bees-content.js";
 
 mountNav();
@@ -51,7 +51,7 @@ const caps = new THREE.InstancedMesh(CAP, flatMat("#ffffff", { roughness: 0.25, 
 wax.receiveShadow = wax.castShadow = caps.receiveShadow = true;
 scene.add(wax, caps);
 const WAX = [new THREE.Color("#F2C14E"), new THREE.Color("#E9B03A"), new THREE.Color("#F7D774")];
-let honey = new THREE.Color("#F2A900");
+const honey = new THREE.Color("#F2A900");
 const dummy = new THREE.Object3D(), tmpC = new THREE.Color();
 cells.forEach((c, i) => {
   c.base = 0.25 + Math.sin(c.x * 0.7) * Math.cos(c.z * 0.6) * 0.18 + Math.random() * 0.08 - c.d * 0.02;
@@ -89,7 +89,8 @@ scene.add(hivePad);
 
 const swarm = [];
 const goal = new THREE.Vector3(0, 2.5, 0);
-let follow = true, calm = 0.5, smoke = 0;
+const calm = 0.5;
+let swarmSize = 24;
 async function setSwarm(n) {
   while (swarm.length > n) scene.remove(swarm.pop().obj);
   while (swarm.length < n) {
@@ -103,7 +104,7 @@ async function setSwarm(n) {
 }
 const steer = new THREE.Vector3(), away = new THREE.Vector3(), ahead = new THREE.Vector3();
 function moveSwarm(t, dt) {
-  const speed = (1 - smoke * 0.75) * (reducedMotion ? 0.2 : 1);
+  const speed = reducedMotion ? 0.2 : 1;
   swarm.forEach((b, i) => {
     const p = b.obj.position;
     // seek the goal, wander with a little per-bee noise, keep apart from neighbours
@@ -126,20 +127,6 @@ function moveSwarm(t, dt) {
   });
 }
 
-// smoke puffs
-const puffs = [];
-function puffSmoke() {
-  smoke = 1;
-  for (let i = 0; i < 14; i++) {
-    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3 + Math.random() * 0.4, 0), flatMat("#EDE7DA", { transparent: true, opacity: 0.85 }));
-    m.position.set(-2 + Math.random() * 0.6, 1 + Math.random(), 1.5 + Math.random() * 0.6);
-    m.userData.v = new THREE.Vector3(1.5 + Math.random(), 0.8 + Math.random(), -0.5 + Math.random());
-    m.userData.life = 1;
-    scene.add(m); puffs.push(m);
-  }
-  toast("Smoke on. The bees calm down for a bit.");
-}
-
 // ---------------------------------------------------------------- picking
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.5), gp = new THREE.Vector3();
 function aim(e) {
@@ -150,7 +137,7 @@ function aim(e) {
 canvas.addEventListener("pointermove", e => {
   aim(e);
   if (ray.ray.intersectPlane(ground, gp)) {
-    if (follow) goal.set(gp.x, 2.2, gp.z);
+    goal.set(gp.x, 2.2, gp.z);
     cells.forEach(c => { const d = Math.hypot(c.x - gp.x, c.z - gp.z); if (d < 1.6) c.target = Math.max(c.target, (1.6 - d) * 0.35); });
   }
   canvas.style.cursor = pickCell() >= 0 ? "pointer" : "";
@@ -165,7 +152,11 @@ canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
 canvas.addEventListener("pointerup", e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
   aim(e);
-  if (hive && ray.intersectObject(hive, true).length) { tweak.set("swarm", Math.min(60, tweak.state.swarm + 6)); return toast("You knocked on the hive. More bees came out."); }
+  if (hive && ray.intersectObject(hive, true).length) {
+    swarmSize = Math.min(60, swarmSize + 6);
+    setSwarm(swarmSize);
+    return toast(swarmSize === 60 ? "That's the whole colony out." : "You knocked on the hive. More bees came out.");
+  }
   const i = pickCell();
   if (i < 0) return;
   // fill the clicked cell and its neighbours, like bees capping a patch of comb
@@ -184,36 +175,7 @@ function updateCount() {
   if (n === cells.length) toast("Every cell capped. Time to harvest.");
 }
 
-// ---------------------------------------------------------------- tweak
-const HONEY = { clover: "#F7D774", wildflower: "#F2A900", heather: "#C46A1B", buckwheat: "#6E3410" };
-const tweak = createTweak({
-  id: "bees",
-  title: "Tweak the hive",
-  controls: [
-    { type: "range", key: "swarm", label: "Bees", min: 0, max: 60, step: 1, value: 24 },
-    { type: "range", key: "calm", label: "Wander", min: 0, max: 1, step: 0.05, value: 0.5 },
-    { type: "choice", key: "honey", label: "Honey", value: "wildflower", options: Object.entries(HONEY).map(([k, v]) => ({ value: k, label: k[0].toUpperCase() + k.slice(1), colors: [v] })) },
-    { type: "toggle", key: "follow", label: "Bees follow the cursor", value: true },
-    { type: "button", label: "Smoke the hive", action: () => puffSmoke() },
-    { type: "button", label: "Harvest", ghost: true, action: () => {
-      const n = cells.filter(c => c.filled).length;
-      if (!n) return toast("Nothing capped yet. Click some cells first.");
-      cells.forEach(c => { if (c.filled) { c.filled = false; tween(400, f => { c.fill = 1 - f; }); } });
-      jars += Math.max(1, Math.round(n / 12));
-      document.querySelector("[data-jars]").textContent = `${jars} jar${jars === 1 ? "" : "s"} harvested`;
-      updateCount();
-      toast(`Harvested ${n} cells.`);
-    } },
-  ],
-  onChange: s => {
-    setSwarm(s.swarm);
-    calm = s.calm;
-    follow = s.follow;
-    if (!follow) goal.set(0, 2.5, 0);
-    honey = new THREE.Color(HONEY[s.honey]);
-  },
-});
-let jars = 0;
+setSwarm(swarmSize);
 
 // ---------------------------------------------------------------- loop
 let last = performance.now(), t = 0;
@@ -222,15 +184,6 @@ renderer.setAnimationLoop(() => {
   controls.update();
   drawCells(t);
   moveSwarm(t, dt);
-  smoke = Math.max(0, smoke - dt * 0.12);
-  for (let i = puffs.length - 1; i >= 0; i--) {
-    const p = puffs[i];
-    p.position.addScaledVector(p.userData.v, dt);
-    p.userData.life -= dt * 0.35;
-    p.scale.setScalar(1 + (1 - p.userData.life) * 2.5);
-    p.material.opacity = Math.max(0, p.userData.life * 0.85);
-    if (p.userData.life <= 0) { scene.remove(p); puffs.splice(i, 1); }
-  }
   renderer.render(scene, camera);
 });
 updateCount();
@@ -240,7 +193,7 @@ const hivesEl = document.querySelector("[data-hives]");
 HIVES.forEach(h => {
   const el = document.createElement("article");
   el.className = "hive-card";
-  el.innerHTML = `<img src="/renders/${h.model}.png" alt="" width="120" height="120"><div><h3></h3><p class="hive-kind"></p><p></p></div>`;
+  el.innerHTML = `<img src="renders/${h.model}.png" alt="" width="120" height="120"><div><h3></h3><p class="hive-kind"></p><p></p></div>`;
   el.querySelector("h3").textContent = h.name;
   el.querySelector(".hive-kind").textContent = h.kind;
   el.querySelector("div p:last-child").textContent = h.note;
