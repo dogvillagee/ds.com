@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daniel's bees</title>
+  <meta name="description" content="Daniel's beekeeping: a low-poly hive, a swarm that follows your cursor, and a year in the apiary.">
+  <link rel="icon" href="/favicon.svg">
+</head>
+<body class="page-bees">
+  <main>
+    <section class="stage">
+      <canvas class="gl" aria-label="A low-poly honeycomb with a hive and a swarm of bees. Bees follow your cursor. Click cells to fill them with honey. Click the hive to wake more bees."></canvas>
+      <div class="hero-copy">
+        <h1 class="display">Keeping<br>bees.</h1>
+        <p class="lede">The bees follow your cursor. Click the comb to cap it with honey, then harvest it from the Tweak window.</p>
+        <p class="hud"><span data-capped></span><span data-jars>0 jars harvested</span></p>
+      </div>
+    </section>
+    <div class="content">
+      <img class="deco-bee b1" src="/renders/bee.png" alt="" aria-hidden="true">
+      <img class="deco-bee b2" src="/renders/bee.png" alt="" aria-hidden="true">
+      <img class="deco-bee b3" src="/renders/bee.png" alt="" aria-hidden="true">
+      <section class="section">
+        <h2>The hives</h2>
+        <div class="hives" data-hives></div>
+      </section>
+      <section class="section">
+        <h2>A beekeeping year</h2>
+        <p>Pick a season to see what the bees are up to and what the beekeeper should be doing.</p>
+        <div class="year" data-year role="group" aria-label="Season"></div>
+        <div class="season-out" data-season aria-live="polite"></div>
+      </section>
+      <section class="section">
+        <h2>Things bees know</h2>
+        <p>Click a cell to turn it over.</p>
+        <div class="facts" data-facts></div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/src/pages/bees.js"></script>
+</body>
+</html>

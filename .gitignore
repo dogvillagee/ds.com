@@ -1,0 +1,5 @@
+node_modules
+dist
+blender/_frames
+blender/_*.log
+.playwright-mcp
