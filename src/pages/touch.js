@@ -165,8 +165,18 @@ select(store.get("touch:piece", "terrain"));
 // ---------------------------------------------------------------- loop (+ a tiny perform-mode FPS readout, very TD)
 const fpsEl = document.querySelector("[data-fps]");
 let last = performance.now(), t = 0, frames = 0, acc = 0;
-let onScreen = true;
-new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(stage);
+// ?capture: freeze the live loop and expose a fixed-step frame function, used to render the reel videos.
+const capture = new URLSearchParams(location.search).has("capture");
+if (capture) window.__capture = {
+  select,
+  frame(dt, mx, my, down) {
+    Object.assign(input, { mx, my, down, inside: true });
+    t += dt;
+    current.inst.render(t, dt, input, params[current.def.key]);
+  },
+};
+let onScreen = !capture;
+if (!capture) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(stage);
 renderer.setAnimationLoop(() => {
   if (!onScreen) { last = performance.now(); return; }
   const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05); last = now;

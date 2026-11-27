@@ -348,3 +348,17 @@ button.op:hover .op-tile { outline: 2px solid #fff; }
 .fact[aria-pressed="true"] .fact-back { transform: rotateY(0); }
 .fact:focus-visible { outline: none; }
 .fact:focus-visible .fact-front { background: #FFC53D; }
+
+/* ---------- hex page transition ---------- */
+.wipe { position: fixed; inset: 0; z-index: 100; pointer-events: none; overflow: hidden; }
+.wipe i {
+  position: absolute; display: block; background: var(--wipe); transform: scale(0);
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  transition: transform .32s cubic-bezier(.3,.7,.4,1);
+}
+.wipe i.on { transform: scale(1.08); }
+.wipe i.instant { transition: none; }
+
+.td-reel figure { border-color: #3a3360; background: #1f1a3a; box-shadow: 4px 4px 0 #5B3FD9; }
+.td-reel video { aspect-ratio: 16 / 9; }
+.td-reel figcaption { border-color: #3a3360; color: #F1EEFF; }

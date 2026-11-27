@@ -3,7 +3,7 @@ import { THREE, setupRenderer, autoResize, loadModel, flapWings, flatMat, tween 
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
 import { SimplexNoise } from "three/addons/math/SimplexNoise.js";
-import { mountNav, createTweak, reducedMotion } from "../shared/ui.js";
+import { mountNav, createTweak, reducedMotion, go as navigate, PAGES } from "../shared/ui.js";
 
 mountNav();
 
@@ -467,7 +467,7 @@ async function go(L, obj) {
     look.lerpVectors(controls.target, target, k);
     camera.lookAt(look);
   });
-  location.href = L.href;
+  navigate(L.href, PAGES.find(p => p.href === L.href)?.color);
 }
 addEventListener("pageshow", e => { if (e.persisted) { flying = false; controls.enabled = true; } });
 

@@ -25,7 +25,63 @@ export const store = {
 
 const HEX_LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#FFC53D" stroke="#1D2433" stroke-width="2.5" stroke-linejoin="round"/><polygon points="16,2 28,9 16,16 4,9" fill="#FFE08A"/><polygon points="16,16 28,9 28,23 16,30" fill="#F2A900"/><polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="none" stroke="#1D2433" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 
+// Page transition: a field of hexagons grows from the click point, then shrinks away on the next page.
+function hexField(color) {
+  const el = document.createElement("div");
+  el.className = "wipe";
+  el.style.setProperty("--wipe", color);
+  const size = 90, cols = Math.ceil(innerWidth / (size * 0.75)) + 2, rows = Math.ceil(innerHeight / (size * 0.866)) + 2;
+  for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+    const h = document.createElement("i");
+    const x = c * size * 0.75 - size / 2, y = r * size * 0.866 + (c % 2) * size * 0.433 - size / 2;
+    h.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size * 0.866}px`;
+    h.dataset.x = x + size / 2; h.dataset.y = y + size / 2;
+    el.append(h);
+  }
+  document.body.append(el);
+  return el;
+}
+function stagger(el, ox, oy, out) {
+  el.querySelectorAll("i").forEach(h => {
+    const d = Math.hypot(h.dataset.x - ox, h.dataset.y - oy);
+    h.style.transitionDelay = `${d * 0.45}ms`;
+    h.classList.toggle("on", !out);
+  });
+}
+function setupTransitions() {
+  if (reducedMotion) return;
+  let pending = null;
+  try { pending = JSON.parse(sessionStorage.getItem("wipe") || "null"); sessionStorage.removeItem("wipe"); } catch { /* ignore */ }
+  if (pending) {
+    const el = hexField(pending.color);
+    el.querySelectorAll("i").forEach(h => h.classList.add("on", "instant"));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.querySelectorAll("i").forEach(h => h.classList.remove("instant"));
+      stagger(el, innerWidth / 2, innerHeight / 2, true);
+      setTimeout(() => el.remove(), 1400);
+    }));
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]");
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target || a.hasAttribute("download")) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || !/\.html$|\/$/.test(url.pathname) || url.pathname === location.pathname) return;
+    e.preventDefault();
+    go(url.href, PAGES.find(p => url.pathname === p.href)?.color ?? "#FFC53D", e.clientX, e.clientY);
+  });
+}
+/** Navigate with the hex wipe. Pages with their own fly-to animation call this when done. */
+export function go(href, color = "#FFC53D", x = innerWidth / 2, y = innerHeight / 2) {
+  if (reducedMotion) { location.href = href; return; }
+  const el = hexField(color);
+  requestAnimationFrame(() => requestAnimationFrame(() => stagger(el, x, y, false)));
+  try { sessionStorage.setItem("wipe", JSON.stringify({ color })); } catch { /* ignore */ }
+  setTimeout(() => { location.href = href; }, 650);
+}
+addEventListener("pageshow", e => { if (e.persisted) document.querySelectorAll(".wipe").forEach(w => w.remove()); });
+
 export function mountNav() {
+  setupTransitions();
   const path = location.pathname.replace(/index\.html$/, "");
   const nav = document.createElement("nav");
   nav.className = "nav";

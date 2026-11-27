@@ -24,6 +24,17 @@
         <p>The pieces above are rebuilt in the browser so you can play with them here. Pick one in the network window, then tweak its parameters. Keys 1 to 5 switch pieces.</p>
       </section>
       <section class="section">
+        <h2>Recorded reel</h2>
+        <p>Eight seconds of each piece, rendered frame by frame.</p>
+        <div class="reel td-reel">
+          <figure><video src="/videos/td-terrain.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Noise terrain</figcaption></figure>
+          <figure><video src="/videos/td-feedback.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Feedback loop</figcaption></figure>
+          <figure><video src="/videos/td-particles.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Flow field</figcaption></figure>
+          <figure><video src="/videos/td-instancing.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Instance field</figcaption></figure>
+          <figure><video src="/videos/td-mosaic.mp4" muted loop playsinline autoplay preload="metadata"></video><figcaption>Hex mosaic</figcaption></figure>
+        </div>
+      </section>
+      <section class="section">
         <h2>Open them in TouchDesigner</h2>
         <p>This script rebuilds the same networks inside TouchDesigner. Open the Textport (Alt+T), then run it with <code>exec(open(r'path\to\build_networks.py').read())</code>.</p>
         <p><a class="btn" href="/touchdesigner/build_networks.py" download>Download build_networks.py</a></p>

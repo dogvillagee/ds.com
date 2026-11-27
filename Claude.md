@@ -14,8 +14,11 @@ Daniel's personal "about me" site: a low-poly 3D world. Pages: Home (planet), Ab
 
 ## Asset pipeline
 
-- Blender 5.3: `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P blender/build_assets.py` generates GLBs + stills. `blender/render_turntables.py` renders turntable videos.
-- ffmpeg ships with TouchDesigner: `C:\Program Files\Derivative\TouchDesigner\bin\ffmpeg.exe`.
+- Blender 5.3: `"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe" -b -P blender/build_assets.py -- [export] [stills] [turntables] [only=<name>]...`. No mode args = everything.
+- Then `sh blender/encode_videos.sh` turns `blender/_frames/<name>/` into `public/videos/<name>.mp4`.
+- ffmpeg: use `node_modules/ffmpeg-static/ffmpeg.exe` (TouchDesigner's bundled ffmpeg has no libx264 or lavfi).
+- TD reel: open `/touch.html?capture`, call `__capture.select(key)` then `__capture.frame(dt, mx, my, down)` per frame, screenshot the canvas, encode at 30 fps. Don't edit files while capturing: Vite hot reload kills the run.
+- Personal copy lives in `src/content.js` (About) and `src/bees-content.js` (Bees). Edit there, not in page code.
 - Keep GLBs small (Draco not used; low-poly keeps them tiny anyway).
 
 ## Rules
