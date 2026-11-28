@@ -27,7 +27,7 @@ export const store = {
   },
 };
 
-const HEX_LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="#FFC53D" stroke="#1D2433" stroke-width="2.5" stroke-linejoin="round"/><polygon points="16,2 28,9 16,16 4,9" fill="#FFE08A"/><polygon points="16,16 28,9 28,23 16,30" fill="#F2A900"/><polygon points="16,2 28,9 28,23 16,30 4,23 4,9" fill="none" stroke="#1D2433" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+const EARTH_ICON = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="#3B82C4"/><polygon points="7,10 13,6 18,9 15,14 10,15" fill="#7FB069"/><polygon points="13,6 18,9 15,14" fill="#5E9A4E"/><polygon points="18,18 24,13 28,17 23,25 18,23" fill="#7FB069"/><polygon points="24,13 28,17 23,25" fill="#5E9A4E"/><polygon points="8,20 12,20 12,25" fill="#7FB069"/><circle cx="16" cy="16" r="13" fill="none" stroke="#1D2433" stroke-width="2.5"/></svg>`;
 
 // Page transition: a field of hexagons grows from the click point, then shrinks away on the next page.
 function hexField(color) {
@@ -91,7 +91,7 @@ export function mountNav() {
   nav.className = "nav";
   nav.setAttribute("aria-label", "Main");
   // One button: back to the planet. Visitors pick the next page from a pin there.
-  nav.innerHTML = `<a class="nav-logo" href="./">${HEX_LOGO}<span>Home</span></a>`;
+  nav.innerHTML = `<a class="nav-logo" href="./">${EARTH_ICON}<span>Home</span></a>`;
   document.body.prepend(nav);
 }
 

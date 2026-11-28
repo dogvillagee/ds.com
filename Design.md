@@ -19,12 +19,9 @@ References the owner likes: PostHog (playful, toy-like UI, windows you can drag,
 
 ## Type
 
-- Two families (Google Fonts):
-  - **Unbounded** (`--font-display`): headings, the Home chip, pin labels, buttons. Wide, geometric, a little chunky: it echoes the faceted 3D without being childish.
-  - **Figtree** (`--font`): body text. Friendly geometric sans, easy to read at length.
-- Calvino (the owner's earlier pick) needs a paid web licence; to use it, self-host the woff2 in `public/fonts/` and point `--font-display` at it.
+- One font for every word, code snippets and buttons included: **Unbounded** (Google Fonts, by NaN, variable weight 300-800). Wide and geometric; it echoes the faceted 3D. Body text at weight 350.
   - Display: Unbounded 800, leading 1, letter-spacing -0.03em, sentence case.
-  - Body: Figtree 400, 1.55 line-height, max 64ch.
+  - Body: Unbounded 350, 15px, 1.65 line-height, max 64ch.
   - UI: Unbounded 600-700, 0.9-1rem.
 - No all-caps labels. No eyebrow labels above headings. No mono labels.
 
@@ -37,13 +34,15 @@ References the owner likes: PostHog (playful, toy-like UI, windows you can drag,
 | `--pollen` | `#FFC53D` | the one shared accent: buttons, focus, the bee |
 | `--line` | `#1D2433` | 2px solid outline on all UI chrome (toy-like, PostHog-ish) |
 
+The Home chip icon is a small low-poly earth (same art as `favicon.svg`).
+
 UI chrome: 2px ink outlines, hard offset shadow `4px 4px 0 var(--ink)`, radius 14px on windows, 999px on chips. Buttons press down (shadow shrinks) on `:active`.
 
 ## Biomes (per-page themes)
 
 | Page | Biome | Sky / bg | Main | Accent | Mood |
 |---|---|---|---|---|---|
-| Home | Planet | earthy `#D9C3A0` → `#B08A62` | ocean `#2F6690`, land `#7FB069`, sand `#E6C79C`, rock `#8A817C`, snow `#F4F4F4` | `#FFC53D` | morning, wide, curious |
+| Home | Planet | earth brown `#CBA97E` → `#957049` | ocean `#2F6690`, land `#7FB069`, sand `#E6C79C`, rock `#8A817C`, snow `#F4F4F4` | `#FFC53D` | morning, wide, curious |
 | About | Cabin | `#F3D9C9` | wood `#B5651D`, wall `#F6EBDD` | `#3A86FF` | warm desk, personal |
 | Blender | Meadow | `#DDE8C9` | moss `#3E6B48`, bark `#7A4E2D` | `#FF7B54` (Blender orange-ish) | outdoorsy gallery |
 | TouchDesigner | Signal | `#16122B` | violet `#5B3FD9`, cyan `#3EE6E0` | `#FF4FA3` | the only dark page, glowing |
@@ -93,5 +92,6 @@ UI chrome: 2px ink outlines, hard offset shadow `4px 4px 0 var(--ink)`, radius 1
 - 2026-11-28: planet zoomed in; home background earthy brown instead of sky; font Bricolage Grotesque → Fredoka. Git tag `before-earthy-style` marks the version before this, to roll back.
 - 2026-11-28: nav is one "Home" chip (the old "Daniel" logo and separate Home button merged). Planet pins fade in and out smoothly and skip the hover pop while dragging.
 - 2026-11-28: Fredoka replaced by Unbounded (display) + Figtree (body) after owner feedback: Fredoka felt too soft everywhere.
+- 2026-11-28: one font everywhere (Unbounded); home background browner; Home chip icon is now an earth, as is the favicon.
 - Own photos: lists in `src/content.js` / `src/bees-content.js`, files in `public/photos/<section>/`. A photo section hides itself while its list is empty.
 - TD palettes are 3-colour swatch cycles (same in GLSL and on CPU) so the swatch shown is the colour you get.

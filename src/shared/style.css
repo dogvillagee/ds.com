@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@400..800&family=Figtree:wght@400..700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@300..800&display=swap");
 
 :root {
   --ink: #1d2433;
@@ -12,24 +12,25 @@
   --muted: #4a5468;
   --radius: 14px;
   --shadow: 4px 4px 0 var(--ink);
-  --font: "Figtree", system-ui, sans-serif;          /* body: friendly, easy to read */
-  --font-display: "Unbounded", "Figtree", sans-serif; /* headings, chips, labels: wide geometric, echoes the low-poly shapes */
+  --font: "Unbounded", system-ui, sans-serif; /* the one font for every word on the site (Google Fonts, by NaN) */
   color-scheme: light;
 }
 
 * { box-sizing: border-box; }
-h1, h2, h3, .display, .nav-logo, .pin, .btn, .season-months { font-family: var(--font-display); }
 html, body { margin: 0; }
 body {
   font-family: var(--font);
   color: var(--text);
   background: var(--bg);
-  line-height: 1.55;
+  line-height: 1.65;
+  font-size: 15px;
+  font-weight: 350;
   -webkit-font-smoothing: antialiased;
 }
 img, video, canvas { display: block; max-width: 100%; }
 a { color: inherit; }
-button { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+code, kbd, pre, samp { font-family: inherit; }
 :focus-visible { outline: 3px solid var(--pollen); outline-offset: 3px; }
 
 /* ---------- nav ---------- */
@@ -55,7 +56,7 @@ button { font: inherit; color: inherit; }
   display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
   background: var(--pollen); border: 2px solid var(--line); border-radius: 10px;
   padding: 8px 14px; font-weight: 700; box-shadow: 3px 3px 0 var(--ink);
-  transition: transform .08s, box-shadow .08s; text-decoration: none;
+  transition: transform .08s, box-shadow .08s; text-decoration: none; color: var(--ink);
 }
 .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
 .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
@@ -137,8 +138,8 @@ button { font: inherit; color: inherit; }
 
 /* ---------- home ---------- */
 .page-home { overflow: hidden; }
-.page-home { --bg: #D9C3A0; }
-.page-home .stage { background: linear-gradient(180deg, #D9C3A0, #B08A62); }
+.page-home { --bg: #CBA97E; }
+.page-home .stage { background: linear-gradient(180deg, #CBA97E, #957049); }
 /* home headline sits small in the top-left corner so the centred planet stays clear */
 .page-home .hero-copy { top: 84px; bottom: auto; max-width: min(420px, calc(100vw - 48px)); }
 .page-home .display { font-size: clamp(1.8rem, 3vw, 2.8rem); }
@@ -194,7 +195,7 @@ body.dark-stage .stage .hero-copy { color: #fff; }
 .inspector canvas { width: 100%; height: min(60vh, 480px); border-radius: 10px; background: #DDE8C9; border: 2px solid var(--line); }
 .inspector-side { display: grid; align-content: start; gap: 10px; font-size: .95rem; }
 .inspector-side .stat { margin: 0; }
-.inspector-side .stat strong { font-size: 1.5rem; font-family: var(--font-display); display: block; line-height: 1; }
+.inspector-side .stat strong { font-size: 1.5rem; display: block; line-height: 1; }
 .toggle-row { display: flex; gap: 8px; align-items: center; font-weight: 600; cursor: pointer; }
 .inspector-side input[type="color"] { width: 100%; height: 30px; border: 2px solid var(--line); border-radius: 8px; padding: 0; }
 .inspector-side label { display: grid; gap: 4px; font-weight: 600; }
