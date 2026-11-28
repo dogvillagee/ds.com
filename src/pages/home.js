@@ -32,7 +32,7 @@ let flying = false;
 autoResize(renderer, camera, (w, h) => {
   labels.setSize(w, h);
   // Planet dead centre; pulled back far enough that the headline fits in the free corner.
-  const fitDist = w / h > 1.1 ? 46 : 74;
+  const fitDist = w / h > 1.1 ? 37 : 60;
   if (!flying) camera.position.setLength(fitDist);
   camera.clearViewOffset();
   controls.maxDistance = fitDist * 1.4;
