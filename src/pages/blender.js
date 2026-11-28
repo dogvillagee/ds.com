@@ -1,30 +1,37 @@
-// Blender: a meadow sandbox built from the Blender assets, a gallery, an inspector and turntable videos.
+// Blender: a meadow you can add models to, a gallery (Gothic, nature, islands), an inspector, turntables and Daniel's own renders.
 import { THREE, setupRenderer, autoResize, loadModel, flapWings, flatMat, tween } from "../shared/three-kit.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { mountNav, makeWindow, reducedMotion } from "../shared/ui.js";
+import { mountNav, makeWindow, reducedMotion, mountPhotos } from "../shared/ui.js";
+import { BLENDER_PHOTOS } from "../content.js";
 
 mountNav();
 
+// group: which gallery shelf it sits on. place: offered in the meadow toolbar (value = placing scale).
 export const ASSETS = [
-  { key: "diorama", name: "Meadow island", note: "Everything below, arranged on one floating hex.", video: true },
-  { key: "apiary", name: "Apiary island", note: "Two hives, a skep and a lot of lavender.", video: true },
-  { key: "fox", name: "Fox", note: "Twelve-ish shapes and a very proud tail.", video: true, place: true },
-  { key: "deer", name: "Deer", note: "Antlers are eight cylinders. Spots are optional.", video: true, place: true },
-  { key: "bee", name: "Honeybee", note: "Five abdomen bands and wings that flap in the browser.", video: true, place: true },
-  { key: "hive", name: "Langstroth hive", note: "Two brood boxes, two supers, one roof.", video: true, place: true },
-  { key: "skep", name: "Straw skep", note: "Seven stacked rings, old-school.", video: true, place: true },
-  { key: "rabbit", name: "Rabbit", note: "Ears are squashed cones with a pink cone inside.", video: true, place: true },
-  { key: "hedgehog", name: "Hedgehog", note: "Seventy spines, each pointed along the body's normal.", video: true, place: true },
-  { key: "owl", name: "Owl", note: "Eyes are three stacked discs. Comes with its own branch.", video: true, place: true },
-  { key: "frog", name: "Frog", note: "Sits on a ten-sided lily pad.", video: true, place: true },
-  { key: "pine", name: "Pine", note: "Three cones and a trunk.", place: true },
-  { key: "oak", name: "Oak", note: "Four jittered icospheres.", place: true },
-  { key: "birch", name: "Birch", note: "White bark, black patches.", place: true },
-  { key: "rock", name: "Rocks", note: "Icospheres pushed around until they look heavy.", place: true },
-  { key: "mushroom", name: "Toadstool", note: "Red cap, white dots.", place: true },
-  { key: "flower", name: "Flower", note: "Five petals around a pollen centre.", place: true },
-  { key: "honeycomb", name: "Honeycomb", note: "Hex prisms at random heights.", place: false },
+  { key: "cathedral", group: "gothic", name: "Cathedral", note: "Work in progress: twin west towers, a rose window, flying buttresses and a crossing spire.", video: true, place: 0.2 },
+  { key: "gothic_portal", group: "gothic", name: "Gothic portal", note: "Clustered columns under three stepped pointed arches.", video: true, place: 0.35 },
+  { key: "gargoyle", group: "gothic", name: "Gargoyle", note: "Crouched on its plinth: horns, fangs and folded wings.", video: true, place: 0.5 },
+  { key: "diorama", group: "islands", name: "Meadow island", note: "The animals and trees, arranged on one floating hex.", video: true },
+  { key: "apiary", group: "islands", name: "Apiary island", note: "Two hives, a skep and a lot of lavender.", video: true },
+  { key: "fox", group: "nature", name: "Fox", note: "Twelve-ish shapes and a very proud tail.", video: true, place: 0.55 },
+  { key: "deer", group: "nature", name: "Deer", note: "Antlers are eight cylinders. Spots are optional.", video: true, place: 0.55 },
+  { key: "rabbit", group: "nature", name: "Rabbit", note: "Ears are squashed cones with a pink cone inside.", video: true, place: 0.5 },
+  { key: "hedgehog", group: "nature", name: "Hedgehog", note: "Seventy spines, each pointed along the body normal.", video: true, place: 0.5 },
+  { key: "owl", group: "nature", name: "Owl", note: "Eyes are three stacked discs. Comes with its own branch.", video: true, place: 0.45 },
+  { key: "frog", group: "nature", name: "Frog", note: "Sits on a ten-sided lily pad.", video: true, place: 0.4 },
+  { key: "bee", group: "nature", name: "Honeybee", note: "Five abdomen bands and wings that flap in the browser.", video: true, place: 0.5 },
+  { key: "hive", group: "nature", name: "Langstroth hive", note: "Two brood boxes, two supers, one roof.", video: true, place: 0.55 },
+  { key: "skep", group: "nature", name: "Straw skep", note: "Seven stacked rings, old-school.", video: true, place: 0.6 },
+  { key: "pine", group: "nature", name: "Pine", note: "Three cones and a trunk.", place: 1 },
+  { key: "oak", group: "nature", name: "Oak", note: "Four jittered icospheres.", place: 1 },
+  { key: "birch", group: "nature", name: "Birch", note: "White bark, black patches.", place: 1 },
+  { key: "rock", group: "nature", name: "Rocks", note: "Icospheres pushed around until they look heavy.", place: 1 },
+  { key: "mushroom", group: "nature", name: "Toadstool", note: "Red cap, white dots.", place: 1 },
+  { key: "flower", group: "nature", name: "Flower", note: "Five petals around a pollen centre.", place: 1 },
+  { key: "honeycomb", group: "nature", name: "Honeycomb", note: "Hex prisms at random heights." },
 ];
+const GROUPS = { gothic: "Gothic architecture", nature: "Nature and animals", islands: "Islands" };
+const ANIMALS = ["fox", "deer", "bee", "rabbit", "hedgehog", "owl", "frog"];
 
 // ---------------------------------------------------------------- sandbox
 const stage = document.querySelector(".stage");
@@ -57,14 +64,17 @@ scene.add(hemi, sun);
 const world = new THREE.Group();
 scene.add(world);
 const critters = []; // animals: idle bob, hop when clicked
-const KINDS = ["fox", "deer", "bee", "rabbit", "hedgehog", "owl", "frog"];
+let ground; // the island grass, for placing
 
 loadModel("diorama").then(d => {
   world.add(d);
-  d.traverse(o => { if (KINDS.includes(o.name)) critters.push({ obj: o, kind: o.name, base: o.position.clone(), phase: Math.random() * 9 }); });
+  d.traverse(o => {
+    if (o.name === "island_ground") ground = o;
+    if (ANIMALS.includes(o.name)) critters.push({ obj: o, kind: o.name, base: o.position.clone(), phase: Math.random() * 9 });
+  });
 });
 // The newer animals live on the meadow too.
-[["rabbit", 1.1, 0.9, -1.2, 0.5], ["hedgehog", -1.6, -1.2, 0.8, 0.5], ["frog", 1.2, 0.9, 0.9, 0.38], ["owl", 2.2, -0.2, -0.6, 0.45]].forEach(async ([k, x, z, ry, s]) => {
+[["rabbit", 1.1, 0.9, -1.2, 0.5], ["hedgehog", -1.9, 1.0, 0.8, 0.5], ["frog", 1.25, -0.85, 0.9, 0.38], ["owl", -2.2, -0.45, 0.6, 0.45]].forEach(async ([k, x, z, ry, s]) => {
   const m = await loadModel(k);
   m.position.set(x, k === "frog" ? 0.04 : 0, z);
   m.rotation.y = ry;
@@ -82,13 +92,70 @@ function pickCritter(e) {
   if (!hit) return null;
   return critters.find(cr => { for (let p = hit.object; p; p = p.parent) if (p === cr.obj) return true; return false; });
 }
-canvas.addEventListener("pointermove", e => { canvas.style.cursor = pickCritter(e) ? "pointer" : ""; });
+function pickGround() {
+  const g = ground && ray.intersectObject(ground, true)[0];
+  return g && g.face.normal.y > 0.5 ? g : null;
+}
+
+// ---------------------------------------------------------------- placing: pick a model, click the grass
+const bar = document.querySelector("[data-palette]");
+let tool = "fox";
+for (const a of ASSETS.filter(a => a.place)) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "tool";
+  b.setAttribute("aria-pressed", a.key === tool);
+  b.title = `Place ${a.name.toLowerCase()}`;
+  b.innerHTML = `<img src="renders/${a.key}.png" alt="" width="44" height="44"><span></span>`;
+  b.querySelector("span").textContent = a.name;
+  b.addEventListener("click", () => {
+    tool = a.key;
+    bar.querySelectorAll(".tool").forEach(x => x.setAttribute("aria-pressed", x === b));
+  });
+  bar.append(b);
+}
+const placed = [];
+const countEl = document.querySelector("[data-count]");
+const showCount = () => { countEl.textContent = placed.length ? `${placed.length} placed` : "Click the grass"; };
+function unplace(m) {
+  world.remove(m);
+  const i = critters.findIndex(c => c.obj === m);
+  if (i >= 0) critters.splice(i, 1);
+}
+document.querySelector("[data-undo]").addEventListener("click", () => { const m = placed.pop(); if (m) unplace(m); showCount(); });
+document.querySelector("[data-clear]").addEventListener("click", () => { placed.splice(0).forEach(unplace); showCount(); });
+showCount();
+
+const ghost = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.02, 6), new THREE.MeshBasicMaterial({ color: 0xff7b54, transparent: true, opacity: 0.6 }));
+ghost.visible = false;
+scene.add(ghost);
+
+canvas.addEventListener("pointermove", e => {
+  const cr = pickCritter(e), g = !cr && pickGround();
+  ghost.visible = !!g;
+  if (g) ghost.position.copy(g.point).add(new THREE.Vector3(0, 0.02, 0));
+  canvas.style.cursor = cr ? "pointer" : g ? "copy" : "";
+});
+canvas.addEventListener("pointerleave", () => { ghost.visible = false; });
 let down;
 canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
-canvas.addEventListener("pointerup", e => {
+canvas.addEventListener("pointerup", async e => {
   if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
   const cr = pickCritter(e);
-  if (cr) hop(cr);
+  if (cr) return hop(cr);
+  const g = pickGround();
+  if (!g) return;
+  const a = ASSETS.find(x => x.key === tool);
+  const m = await loadModel(tool);
+  m.position.copy(g.point);
+  if (tool === "bee") m.position.y += 1 + Math.random() * 0.6;
+  m.rotation.y = Math.random() * Math.PI * 2;
+  m.scale.setScalar(0.001);
+  world.add(m);
+  placed.push(m);
+  showCount();
+  if (ANIMALS.includes(tool)) critters.push({ obj: m, kind: tool, base: m.position.clone(), phase: Math.random() * 9 });
+  tween(reducedMotion ? 1 : 350, k => m.scale.setScalar(a.place * (k < 0.7 ? k / 0.7 * 1.15 : 1.15 - (k - 0.7) / 0.3 * 0.15)));
 });
 
 function hop(cr) {
@@ -124,7 +191,17 @@ renderer.setAnimationLoop(() => {
 });
 
 // ---------------------------------------------------------------- gallery + inspector
-const grid = document.querySelector("[data-gallery]");
+const galleryRoot = document.querySelector("[data-gallery]");
+const shelves = {};
+for (const [g, title] of Object.entries(GROUPS)) {
+  const h = document.createElement("h3");
+  h.className = "gallery-title";
+  h.textContent = title;
+  const grid = document.createElement("div");
+  grid.className = "gallery";
+  galleryRoot.append(h, grid);
+  shelves[g] = grid;
+}
 for (const a of ASSETS) {
   const card = document.createElement("button");
   card.type = "button";
@@ -143,7 +220,7 @@ for (const a of ASSETS) {
     card.addEventListener("pointerleave", () => { v.pause(); card.classList.remove("playing"); });
   }
   card.addEventListener("click", () => inspect(a));
-  grid.append(card);
+  shelves[a.group].append(card);
 }
 
 let inspector;
@@ -230,3 +307,5 @@ for (const a of ASSETS.filter(a => a.video)) {
   if (reducedMotion) fig.querySelector("video").removeAttribute("autoplay");
   reel.append(fig);
 }
+
+mountPhotos(document.querySelector("[data-photos]"), BLENDER_PHOTOS);

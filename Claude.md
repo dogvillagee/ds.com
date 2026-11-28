@@ -20,14 +20,15 @@ Live at https://dogvillagee.github.io/ds.com/ (repo `dogvillagee/ds.com`). Every
 - Then `sh blender/encode_videos.sh` turns `blender/_frames/<name>/` into `public/videos/<name>.mp4`.
 - ffmpeg: use `node_modules/ffmpeg-static/ffmpeg.exe` (TouchDesigner's bundled ffmpeg has no libx264 or lavfi).
 - TD reel: open `/touch.html?capture`, call `__capture.select(key)` then `__capture.frame(dt, mx, my, down)` per frame, screenshot the canvas, encode at 30 fps. Don't edit files while capturing: Vite hot reload kills the run.
-- Personal copy lives in `src/content.js` (About + Ceramics) and `src/bees-content.js` (Bees). Edit there, not in page code.
+- Personal copy lives in `src/content.js` (About + Ceramics + photo lists) and `src/bees-content.js` (Bees + hive photos + CAD drawings). Edit there, not in page code.
+- Owner photos: put files in `public/photos/<blender|bees|ceramics>/`, add `{ src: "photos/...", caption }` to `BLENDER_PHOTOS`, `CERAMICS_PHOTOS`, `HIVE_PHOTOS` or `HIVE_CAD`. Empty list = section hidden. Shrink big phone photos to about 2000 px wide before committing.
 - Keep GLBs small (Draco not used; low-poly keeps them tiny anyway).
 
 ## Rules
 
 - Follow `Design.md`. If a change breaks a rule there, update `Design.md` in the same change and log it.
 - Every 3D material: `flatShading: true`.
-- No customisation UI (no Tweak panels, sliders, "build your own"). The owner wants the world to be a portrait, not a toy.
+- No customisation UI (no Tweak panels, sliders). The owner wants the world to be a portrait, not a toy. Exception: the Blender page placing toolbar, which the owner asked to keep.
 - All URLs relative (`models/x.glb`, `about.html`), never `/x`: the site lives under `/ds.com/` on GitHub Pages. Vite `base` is `./`.
 - New page = HTML entry at repo root + `src/pages/<page>.js` + entry in `vite.config.js` inputs + `PAGES` in `src/shared/ui.js` + a landmark in `src/pages/home.js`.
 - Wrap all `localStorage` access in try/catch.

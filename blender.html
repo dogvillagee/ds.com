@@ -4,23 +4,35 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Blender meadow</title>
-  <meta name="description" content="Low-poly animals and nature modelled in Blender. Build a meadow, inspect every model, watch the turntables.">
+  <meta name="description" content="Daniel's Blender work: low-poly animals and nature, a Gothic cathedral in progress, and a meadow you can add models to.">
   <link rel="icon" href="favicon.svg">
 </head>
 <body class="page-blender">
   <main>
     <section class="stage">
-      <canvas class="gl" aria-label="A low-poly meadow island made from Daniel's Blender models. Drag to look around. Click an animal to make it hop."></canvas>
+      <canvas class="gl" aria-label="A low-poly meadow island made from Daniel's Blender models. Pick a model in the toolbar and click the grass to place it. Click an animal to make it hop."></canvas>
       <div class="hero-copy">
         <h1 class="display">Made in<br>Blender.</h1>
-        <p class="lede">Every animal, tree and hive on this island is a Blender model. Drag to look around. Click an animal and it hops.</p>
+        <p class="lede">Every animal, tree and spire here is a Blender model. Pick one below and click the grass to place it. Click an animal and it hops.</p>
+      </div>
+      <div class="palette" role="toolbar" aria-label="Model to place">
+        <div class="palette-tools" data-palette></div>
+        <div class="palette-actions">
+          <span class="count" data-count></span>
+          <button type="button" class="btn ghost" data-undo>Undo</button>
+          <button type="button" class="btn ghost" data-clear>Clear</button>
+        </div>
       </div>
     </section>
     <div class="content">
       <section class="section">
         <h2>The models</h2>
         <p>Hover a card to play its turntable. Click to open it in 3D, spin it, see the wireframe and count the triangles.</p>
-        <div class="gallery" data-gallery></div>
+        <div data-gallery></div>
+      </section>
+      <section class="section">
+        <h2>Renders</h2>
+        <div data-photos></div>
       </section>
       <section class="section">
         <h2>Turntables</h2>

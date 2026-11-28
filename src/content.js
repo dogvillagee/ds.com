@@ -78,3 +78,10 @@ export const CERAMICS = [
   { name: "Mug", shape: "mug", glaze: "#3A5A8C", note: "Speckled blue. Pulled handle, slightly too big for one hand." },
   { name: "Bud vase", shape: "bud", glaze: "#C96A4A", note: "Iron red. Small enough to throw off the hump." },
 ];
+
+// ---------------------------------------------------------------- Daniel's own photos
+// Drop image files into public/photos/<section>/ and list them here, e.g.
+//   { src: "photos/blender/cathedral-nave.jpg", caption: "Nave interior, first lighting pass" },
+// A section stays hidden while its list is empty.
+export const BLENDER_PHOTOS = [];
+export const CERAMICS_PHOTOS = [];

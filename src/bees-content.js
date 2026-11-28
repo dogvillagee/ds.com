@@ -38,3 +38,10 @@ export const FACTS = [
   { q: "Why hexagons?", a: "They tile with no gaps and hold the most honey for the least wax." },
   { q: "How fast do their wings beat?", a: "Roughly 200 to 230 times a second. That's the buzz." },
 ];
+
+// ---------------------------------------------------------------- Daniel's own photos and drawings
+// Drop files into public/photos/bees/ and list them, e.g.
+//   { src: "photos/bees/frame-check.jpg", caption: "Frame of capped honey, July" },
+// A section stays hidden while its list is empty.
+export const HIVE_PHOTOS = [];   // the hives, the bees, the honey
+export const HIVE_CAD = [];      // AutoCAD drawings and AutoCAD 3D renders of the custom hive

@@ -1,8 +1,9 @@
 // Bees: a honeycomb field, a hive and a swarm that follows the cursor. Click cells to fill them with honey.
 import { THREE, setupRenderer, autoResize, loadModel, flapWings, flatMat, tween } from "../shared/three-kit.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { mountNav, reducedMotion, toast } from "../shared/ui.js";
-import { HIVES, SEASONS, FACTS } from "../bees-content.js";
+import { mountNav, reducedMotion, toast, mountPhotos } from "../shared/ui.js";
+import { HIVES, SEASONS, FACTS, HIVE_PHOTOS, HIVE_CAD } from "../bees-content.js";
+import { customHive } from "./custom-hive.js";
 
 mountNav();
 
@@ -88,7 +89,18 @@ hivePad.position.y = -0.1; hivePad.receiveShadow = true;
 scene.add(hivePad);
 
 const swarm = [];
-const goal = new THREE.Vector3(0, 2.5, 0);
+const REST = new THREE.Vector3(0, 4, 0);       // above the roof, not inside the boxes
+const goal = REST.clone();
+// Hive is scaled 1.6: footprint about 1.8 x 1.5, roof at about 2.8. Padded so wings don't clip.
+const HIVE_BOX = { x: 1.25, z: 1.1, top: 3.3 };
+function keepOutOfHive(p, v) {
+  if (Math.abs(p.x) > HIVE_BOX.x || Math.abs(p.z) > HIVE_BOX.z || p.y > HIVE_BOX.top) return;
+  // push out through the nearest face (left/right, front/back or the roof)
+  const dx = HIVE_BOX.x - Math.abs(p.x), dz = HIVE_BOX.z - Math.abs(p.z), dy = HIVE_BOX.top - p.y;
+  if (dy < dx && dy < dz) { p.y = HIVE_BOX.top; v.y = Math.abs(v.y); }
+  else if (dx < dz) { p.x = Math.sign(p.x || 1) * HIVE_BOX.x; v.x *= -0.5; }
+  else { p.z = Math.sign(p.z || 1) * HIVE_BOX.z; v.z *= -0.5; }
+}
 const calm = 0.5;
 let swarmSize = 24;
 async function setSwarm(n) {
@@ -122,6 +134,7 @@ function moveSwarm(t, dt) {
     b.v.clampLength(0, 6 * speed + 0.2);
     p.addScaledVector(b.v, dt);
     p.y = Math.max(p.y, 0.9);
+    keepOutOfHive(p, b.v);
     if (b.v.lengthSq() > 0.01) { ahead.copy(p).add(b.v); b.obj.lookAt(ahead); }
     flapWings(b.obj, t + b.seed, 50);
   });
@@ -138,11 +151,12 @@ canvas.addEventListener("pointermove", e => {
   aim(e);
   if (ray.ray.intersectPlane(ground, gp)) {
     goal.set(gp.x, 2.2, gp.z);
+    if (Math.abs(gp.x) < HIVE_BOX.x && Math.abs(gp.z) < HIVE_BOX.z) goal.y = HIVE_BOX.top + 0.6; // cursor on the hive: hover over the roof
     cells.forEach(c => { const d = Math.hypot(c.x - gp.x, c.z - gp.z); if (d < 1.6) c.target = Math.max(c.target, (1.6 - d) * 0.35); });
   }
   canvas.style.cursor = pickCell() >= 0 ? "pointer" : "";
 });
-canvas.addEventListener("pointerleave", () => goal.set(0, 2.5, 0));
+canvas.addEventListener("pointerleave", () => goal.copy(REST));
 function pickCell() {
   const hit = ray.intersectObject(wax, false)[0];
   return hit ? hit.instanceId : -1;
@@ -234,3 +248,7 @@ FACTS.forEach(f => {
   b.addEventListener("click", () => b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"));
   factsEl.append(b);
 });
+
+mountPhotos(document.querySelector("[data-hive-photos]"), HIVE_PHOTOS);
+mountPhotos(document.querySelector("[data-hive-cad]"), HIVE_CAD);
+customHive(document.querySelector("[data-custom-hive]"));

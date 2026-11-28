@@ -128,6 +128,40 @@ export function makeWindow({ title, body = "", className = "" }) {
   return { win, body: bodyEl, bar: win.querySelector(".win-bar"), min: win.querySelector(".min") };
 }
 
+/**
+ * Photo grid + lightbox for Daniel's own pictures. photos: [{ src, caption, alt? }].
+ * The whole <section> hides itself while the list is empty, so nothing half-finished goes live.
+ */
+export function mountPhotos(container, photos) {
+  const section = container.closest("section");
+  if (!photos?.length) { if (section) section.hidden = true; return; }
+  let dialog = document.querySelector("dialog.lightbox");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.className = "lightbox";
+    dialog.innerHTML = `<form method="dialog"><button class="btn ghost" aria-label="Close">Close</button></form><img alt=""><p></p>`;
+    dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); }); // click outside closes
+    document.body.append(dialog);
+  }
+  container.classList.add("photos");
+  for (const ph of photos) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "photo";
+    b.innerHTML = `<img loading="lazy"><span></span>`;
+    b.querySelector("img").src = ph.src;
+    b.querySelector("img").alt = ph.alt ?? ph.caption ?? "";
+    b.querySelector("span").textContent = ph.caption ?? "";
+    b.addEventListener("click", () => {
+      dialog.querySelector("img").src = ph.src;
+      dialog.querySelector("img").alt = ph.alt ?? ph.caption ?? "";
+      dialog.querySelector("p").textContent = ph.caption ?? "";
+      dialog.showModal();
+    });
+    container.append(b);
+  }
+}
+
 let toastEl, toastT;
 export function toast(msg) {
   if (!toastEl) {

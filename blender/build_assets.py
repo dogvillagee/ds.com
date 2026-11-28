@@ -505,6 +505,160 @@ def frog():
     return root("frog", [join(parts, "frog_mesh")])
 
 
+# ---------------------------------------------------------------- gothic
+
+STONE, STONE_D, LEAD, GLASS = "#C9C2B6", "#A69E92", "#5E6470", "#2E3A6B"
+
+
+def pointed_arch(span, thick=0.12, depth=0.2, segs=6, loc=(0, 0, 0), color=STONE):
+    """Equilateral (two-centred) Gothic arch built from short blocks, springing at loc."""
+    parts = []
+    r = span
+    for side in (-1, 1):
+        cx = -side * span / 2  # each arc is centred on the opposite springing point
+        for i in range(segs):
+            a0 = math.radians(i * 60 / segs)
+            a1 = math.radians((i + 1) * 60 / segs)
+            p0 = Vector((cx + side * r * math.cos(a0), 0, r * math.sin(a0)))
+            p1 = Vector((cx + side * r * math.cos(a1), 0, r * math.sin(a1)))
+            mid = (p0 + p1) / 2
+            seg = cube((thick, depth, (p1 - p0).length + thick * 0.5), (mid.x + loc[0], loc[1], mid.z + loc[2]), color=color)
+            seg.rotation_mode = "QUATERNION"
+            seg.rotation_quaternion = Vector((0, 0, 1)).rotation_difference((p1 - p0).normalized())
+            apply_tf(seg)
+            parts.append(seg)
+    return parts
+
+
+def lancet(w, h, loc, facing="y", color=GLASS):
+    """A tall pointed window: a slab plus a triangular head, set into a wall."""
+    x, y, z = loc
+    if facing == "y":
+        slab = cube((w, 0.06, h), (x, y, z + h / 2), color=color)
+        top = cone(w * 0.72, 0, w * 0.9, 4, (x, y, z + h + w * 0.3), rot=(0, 0, math.pi / 4), color=color, scale=(1, 0.08, 1))
+    else:
+        slab = cube((0.06, w, h), (x, y, z + h / 2), color=color)
+        top = cone(w * 0.72, 0, w * 0.9, 4, (x, y, z + h + w * 0.3), rot=(0, 0, math.pi / 4), color=color, scale=(0.08, 1, 1))
+    return [slab, top]
+
+
+def prism(length, width, height, loc, along="y", color=LEAD):
+    """Gable roof: a triangular prism whose ridge runs along `along`, base at loc[2]."""
+    x, y, z = loc
+    hl, hw = length / 2, width / 2
+    if along == "y":
+        verts = [(x - hw, y - hl, z), (x + hw, y - hl, z), (x, y - hl, z + height),
+                 (x - hw, y + hl, z), (x + hw, y + hl, z), (x, y + hl, z + height)]
+    else:
+        verts = [(x - hl, y - hw, z), (x - hl, y + hw, z), (x - hl, y, z + height),
+                 (x + hl, y - hw, z), (x + hl, y + hw, z), (x + hl, y, z + height)]
+    faces = [(0, 2, 1), (3, 4, 5), (0, 1, 4, 3), (1, 2, 5, 4), (2, 0, 3, 5)]
+    me = bpy.data.meshes.new("prism")
+    me.from_pydata(verts, [], faces)
+    me.update()
+    o = bpy.data.objects.new("prism", me)
+    bpy.context.scene.collection.objects.link(o)
+    return finish(o, mat(color))
+
+
+def cathedral():
+    parts = []
+    L, W, H = 6.0, 1.7, 2.4           # nave length (y), width (x), wall height
+    parts.append(cube((W, L, H), (0, 0.4, H / 2), color=STONE))
+    parts.append(prism(L, W + 0.1, 1.2, (0, 0.4, H)))
+    for sx in (-1, 1):  # aisles
+        parts.append(cube((0.8, L - 0.6, 1.3), (sx * (W / 2 + 0.4), 0.5, 0.65), color=STONE_D))
+        parts.append(cube((0.86, L - 0.6, 0.06), (sx * (W / 2 + 0.4), 0.5, 1.33), color=LEAD))
+    # transept + its roof
+    parts.append(cube((4.6, 1.5, H), (0, 1.6, H / 2), color=STONE))
+    parts.append(prism(4.6, 1.6, 1.1, (0, 1.6, H), along="x"))
+    # apse
+    parts.append(cyl(W / 2 + 0.1, H, 8, (0, 3.45, H / 2), color=STONE))
+    parts.append(cone(W / 2 + 0.25, 0, 1.0, 8, (0, 3.45, H + 0.5), color=LEAD))
+    # crossing tower + spire
+    parts.append(cyl(0.45, 1.2, 8, (0, 1.6, H + 1.3), color=STONE_D))
+    parts.append(cone(0.5, 0, 3.2, 8, (0, 1.6, H + 3.5), color=LEAD))
+    # west front: twin towers with spires and pinnacles
+    for sx in (-1, 1):
+        tx = sx * 1.25
+        parts.append(cube((1.05, 1.05, 4.4), (tx, -2.85, 2.2), color=STONE))
+        parts.append(cube((1.15, 1.15, 0.15), (tx, -2.85, 4.45), color=STONE_D))
+        parts.append(cone(0.62, 0, 2.6, 8, (tx, -2.85, 5.8), color=STONE_D))
+        for px in (-0.48, 0.48):
+            for py in (-0.48, 0.48):
+                parts.append(cone(0.09, 0, 0.6, 4, (tx + px, -2.85 + py, 4.8), color=STONE_D))
+        parts += lancet(0.22, 1.0, (tx, -3.39, 2.6))
+    parts.append(cube((1.5, 0.7, H + 0.6), (0, -2.75, (H + 0.6) / 2), color=STONE))   # facade between towers
+    parts.append(prism(0.7, 1.5, 0.9, (0, -2.75, H + 0.6), color=STONE))
+    # rose window with tracery spokes
+    parts.append(cyl(0.5, 0.06, 12, (0, -3.11, 2.15), rot=(math.pi / 2, 0, 0), color="#6B3FA0"))
+    parts.append(cyl(0.2, 0.08, 8, (0, -3.13, 2.15), rot=(math.pi / 2, 0, 0), color="#E0A030"))
+    for i in range(8):
+        a = i / 8 * math.pi
+        parts.append(cube((0.04, 0.09, 0.98), (0, -3.14, 2.15), rot=(0, a, 0), color=STONE_D))
+    # west portal: pointed arch over a dark door
+    parts.append(cube((0.7, 0.1, 0.9), (0, -3.13, 0.45), color="#2B2118"))
+    parts.append(cone(0.5, 0, 0.55, 4, (0, -3.12, 1.1), rot=(0, 0, math.pi / 4), color="#2B2118", scale=(1, 0.12, 1)))
+    parts += pointed_arch(0.9, loc=(0, -3.2, 0.9), thick=0.1, depth=0.15, color=STONE_D)
+    # clerestory lancets + flying buttresses along the nave
+    for i in range(5):
+        y = -1.9 + i * 1.0
+        if abs(y - 1.6) < 0.8:
+            continue
+        for sx in (-1, 1):
+            parts += lancet(0.22, 0.7, (sx * (W / 2 + 0.02), y, 1.45), facing="x")
+            pier_x = sx * (W / 2 + 1.25)
+            parts.append(cube((0.28, 0.28, 1.9), (pier_x, y, 0.95), color=STONE_D))
+            parts.append(cone(0.16, 0, 0.55, 4, (pier_x, y, 2.15), color=STONE_D))
+            parts.append(limb((pier_x, y, 1.75), (sx * (W / 2), y, H - 0.2), 0.06, 4, STONE_D))
+    return root("cathedral", [join(parts, "cathedral_mesh")])
+
+
+def gothic_portal():
+    parts = [cube((3.0, 1.0, 0.25), (0, 0, 0.12), color=STONE_D),       # steps
+             cube((2.6, 0.8, 0.2), (0, 0.05, 0.33), color=STONE)]
+    span = 1.6
+    for sx in (-1, 1):
+        for dx, r in ((0, 0.11), (0.14, 0.08), (-0.14, 0.08)):       # clustered columns
+            parts.append(cyl(r, 2.0, 6, (sx * (span / 2 + 0.12) + dx, 0, 1.43), color=STONE))
+        parts.append(cube((0.5, 0.4, 0.14), (sx * (span / 2 + 0.12), 0, 2.48), color=STONE_D))   # capital
+        parts.append(cube((0.5, 0.4, 0.16), (sx * (span / 2 + 0.12), 0, 0.5), color=STONE_D))    # base
+    for k, off in enumerate((0, 0.18, 0.36)):                         # stepped archivolts
+        parts += pointed_arch(span + 0.3 + off * 2, loc=(0, -off * 0.6, 2.55), thick=0.11, depth=0.22,
+                              color=STONE if k % 2 == 0 else STONE_D)
+    parts.append(cube((span - 0.1, 0.1, 2.1), (0, 0.15, 1.48), color="#3B2A20"))     # doors
+    parts.append(cyl(0.32, 0.08, 10, (0, 0.1, 3.05), rot=(math.pi / 2, 0, 0), color="#6B3FA0"))   # small rose above the doors
+    parts.append(cube((0.04, 0.12, 2.0), (0, 0.09, 1.45), color="#1D1612"))
+    parts.append(cone(0.35, 0, 1.4, 4, (0, -0.1, 4.75), color=STONE_D))               # gable pinnacle
+    for sx in (-1, 1):
+        parts.append(cone(0.14, 0, 0.9, 4, (sx * 1.35, 0, 3.0), color=STONE_D))
+    return root("gothic_portal", [join(parts, "gothic_portal_mesh")])
+
+
+def gargoyle():
+    G, D = "#7D7A85", "#5E5B66"
+    parts = [
+        cube((1.0, 1.2, 0.5), (0, 0.1, 0.25), color=STONE_D),                       # plinth
+        ico(0.42, 1, (0, 0.15, 0.95), scale=(0.9, 1.1, 1.0), color=G, jitter=0.04),   # crouched body
+        ico(0.3, 1, (0, -0.35, 1.3), scale=(1, 1.1, 0.95), color=G, jitter=0.03),     # head
+        cone(0.16, 0.06, 0.4, 5, (0, -0.65, 1.22), rot=(math.radians(100), 0, 0), color=G),  # snout
+        cone(0.09, 0, 0.2, 4, (0, -0.72, 1.12), rot=(math.radians(150), 0, 0), color="#EDE7DA"),  # fang
+        ico(0.05, 1, (-0.13, -0.6, 1.42), color="#E0A030"),
+        ico(0.05, 1, (0.13, -0.6, 1.42), color="#E0A030"),
+        cone(0.12, 0.05, 0.6, 5, (0, 0.65, 0.75), rot=(math.radians(-70), 0, 0), color=D),  # tail
+    ]
+    for sx in (-1, 1):
+        parts += [
+            cone(0.07, 0, 0.35, 4, (sx * 0.18, -0.25, 1.62), rot=(math.radians(-25), sx * 0.4, 0), color=D),  # horns
+            limb((sx * 0.25, -0.2, 0.9), (sx * 0.3, -0.45, 0.52), 0.08, 5, G),     # front legs
+            ico(0.09, 1, (sx * 0.3, -0.5, 0.52), scale=(1, 1.4, 0.5), color=D),
+            ico(0.2, 1, (sx * 0.33, 0.35, 0.65), scale=(0.7, 1.2, 0.8), color=G),  # haunches
+            cone(0.2, 0, 0.7, 4, (sx * 0.42, 0.3, 1.3), rot=(0.5, sx * 0.6, 0), color=D, scale=(1, 0.25, 1)),  # folded wings
+            cone(0.16, 0, 0.55, 4, (sx * 0.45, 0.5, 1.15), rot=(0.9, sx * 0.6, 0), color=D, scale=(1, 0.25, 1)),
+        ]
+    return root("gargoyle", [join(parts, "gargoyle_mesh")])
+
+
 # ---------------------------------------------------------------- diorama
 
 
@@ -680,8 +834,9 @@ ASSETS = {
     "rock": lambda: rock(5, 1.0), "mushroom": lambda: mushroom(7, 1.0),
     "flower": lambda: flower(9, 1.0), "diorama": diorama,
     "rabbit": rabbit, "hedgehog": hedgehog, "owl": owl, "frog": frog, "apiary": apiary,
+    "cathedral": cathedral, "gothic_portal": gothic_portal, "gargoyle": gargoyle,
 }
-TURNTABLES = ["diorama", "fox", "deer", "bee", "hive", "skep", "rabbit", "hedgehog", "owl", "frog", "apiary"]
+TURNTABLES = ["diorama", "fox", "deer", "bee", "hive", "skep", "rabbit", "hedgehog", "owl", "frog", "apiary", "cathedral", "gothic_portal", "gargoyle"]
 
 for name, fn in ASSETS.items():
     if ONLY and name not in ONLY:

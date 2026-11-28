@@ -219,7 +219,7 @@ const LANDMARKS = [
   { key: "blender", label: "Blender work", href: "blender.html", pref: new THREE.Vector3(1, 0.2, 0.2) },
   { key: "touch", label: "TouchDesigner", href: "touch.html", pref: new THREE.Vector3(-1, 0.3, 0.1) },
   { key: "bees", label: "Beekeeping", href: "bees.html", pref: new THREE.Vector3(0.1, -0.2, -1) },
-  { key: "ceramics", label: "Ceramics", href: "ceramics.html", pref: new THREE.Vector3(-0.3, -0.8, 0.5) },
+  { key: "ceramics", label: "Ceramics", href: "ceramics.html", pref: new THREE.Vector3(-0.5, 0.45, -0.75) },
 ];
 let landmarkDirs = [];
 const clickables = [];
@@ -235,6 +235,7 @@ function findLand(pref, taken) {
     const s = surfacePoint(d);
     if (s.b !== "grass" && s.b !== "sand" && s.b !== "forest") continue;
     if (taken.some(t => t.angleTo(d) < 0.7)) continue;
+    if (d.y < -0.15) continue; // keep every landmark on the visible upper half
     const score = d.dot(want) * 2 - Math.abs(s.e - terrain.sea - 0.1) * 4;
     if (score > bestScore) { bestScore = score; best = d.clone(); }
   }
@@ -269,42 +270,69 @@ function cabin() {
   return g;
 }
 
-function tower() {
+function screen() {
   const g = new THREE.Group();
-  const legMat = flatMat("#5B3FD9");
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2;
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.06, 2.4, 4), legMat);
-    leg.position.set(Math.cos(a) * 0.25, 1.15, Math.sin(a) * 0.25);
-    leg.lookAt(0, 3.5, 0); leg.rotateX(Math.PI / 2);
+  const frame = flatMat("#2A2547");
+  for (const x of [-0.8, 0.8]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.3, 0.1), frame);
+    leg.position.set(x, 0.65, 0);
     g.add(leg);
   }
-  const dish = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.25, 7, 1, true), flatMat("#E8E4FF", { side: THREE.DoubleSide }));
-  dish.position.y = 2.3; dish.rotation.x = Math.PI;
-  const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0), flatMat("#3EE6E0", { emissive: "#3EE6E0", emissiveIntensity: 1.5 }));
-  orb.position.y = 2.6;
-  g.add(dish, orb);
-  const rings = [];
-  for (let i = 0; i < 3; i++) {
-    const r = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.03, 3, 12), flatMat("#FF4FA3", { emissive: "#FF4FA3", emissiveIntensity: 1, transparent: true }));
-    r.rotation.x = Math.PI / 2; r.position.y = 2.6;
-    g.add(r); rings.push(r);
+  const bezel = new THREE.Mesh(new THREE.BoxGeometry(2.0, 1.25, 0.12), frame);
+  bezel.position.y = 1.75;
+  // the picture: a little live shader, like a TouchDesigner output
+  const uniforms = { uTime: { value: 0 } };
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.05, 1, 1), new THREE.ShaderMaterial({
+    uniforms,
+    vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform float uTime; varying vec2 vUv;
+      void main(){
+        vec2 p = (vUv - 0.5) * vec2(1.7, 1.0) * 6.0;
+        float v = sin(p.x + uTime) + sin(p.y * 1.3 - uTime * 1.2) + sin(length(p) * 1.5 - uTime * 2.0);
+        vec3 a = vec3(0.36, 0.25, 0.85), b = vec3(0.24, 0.9, 0.88), c = vec3(1.0, 0.31, 0.64);
+        float k = fract(v * 0.25 + uTime * 0.05) * 3.0;
+        vec3 col = k < 1.0 ? mix(a, b, k) : k < 2.0 ? mix(b, c, k - 1.0) : mix(c, a, k - 2.0);
+        col *= 0.85 + 0.15 * step(0.5, fract(vUv.y * 60.0)); // scanlines
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  }));
+  pic.position.set(0, 1.75, 0.065);
+  g.add(bezel, pic);
+  // speaker stacks
+  for (const x of [-1.25, 1.25]) {
+    const spk = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.7, 0.4), flatMat("#1D2433"));
+    spk.position.set(x, 0.35, 0.2);
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.04, 8), flatMat("#5B3FD9"));
+    cone.rotation.x = Math.PI / 2;
+    cone.position.set(x, 0.42, 0.41);
+    g.add(spk, cone);
   }
-  animated.push({ obj: g, fn: t => {
-    orb.rotation.y = t * 2;
-    rings.forEach((r, i) => { const k = (t * 0.5 + i / 3) % 1; r.scale.setScalar(0.3 + k * 3); r.material.opacity = 1 - k; });
-  } });
+  // patch desk with glowing knobs, cable to the screen
+  const desk = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.35, 0.4), flatMat("#3A3360"));
+  desk.position.set(0.1, 0.18, 0.95);
+  g.add(desk);
+  ["#3EE6E0", "#FF4FA3", "#FFC53D"].forEach((c, i) => {
+    const k = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 6), flatMat(c, { emissive: c, emissiveIntensity: 0.8 }));
+    k.position.set(-0.1 + i * 0.2, 0.38, 0.95);
+    g.add(k);
+  });
+  const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0.1, 0.2, 0.75), new THREE.Vector3(0.3, 0.05, 0.4), new THREE.Vector3(0.7, 0.05, 0.1), new THREE.Vector3(0.8, 0.6, 0),
+  ]), 12, 0.025, 4), flatMat("#1D2433"));
+  g.add(cable);
+  animated.push({ obj: g, fn: t => { uniforms.uTime.value = t; } });
   return g;
 }
 
 async function blenderSpot() {
   const g = new THREE.Group();
-  const fox = await loadModel("fox"); fox.scale.setScalar(0.45); fox.position.set(-0.45, 0, 0.2); fox.rotation.y = 0.6;
-  const deer = await loadModel("deer"); deer.scale.setScalar(0.45); deer.position.set(0.45, 0, -0.2); deer.rotation.y = -0.5;
-  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0), flatMat("#FF7B54", { emissive: "#FF7B54", emissiveIntensity: 0.35 }));
-  gem.position.y = 1.9;
-  g.add(fox, deer, gem);
-  animated.push({ obj: g, fn: t => { gem.rotation.y = t; gem.position.y = 1.9 + Math.sin(t * 2) * 0.12; fox.position.y = Math.max(0, Math.sin(t * 3)) * 0.12; } });
+  const church = await loadModel("cathedral"); church.scale.setScalar(0.2); church.position.set(0.15, 0, -0.1); church.rotation.y = 0.5;
+  const fox = await loadModel("fox"); fox.scale.setScalar(0.35); fox.position.set(-0.75, 0, 0.55); fox.rotation.y = 0.9;
+  const pine = await loadModel("pine"); pine.scale.setScalar(0.55); pine.position.set(0.85, 0, 0.6);
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), flatMat("#FF7B54", { emissive: "#FF7B54", emissiveIntensity: 0.35 }));
+  gem.position.set(-0.6, 1.7, -0.4);
+  g.add(church, fox, pine, gem);
+  animated.push({ obj: g, fn: t => { gem.rotation.y = t; gem.position.y = 1.7 + Math.sin(t * 2) * 0.12; fox.position.y = Math.max(0, Math.sin(t * 3)) * 0.1; } });
   return g;
 }
 
@@ -360,7 +388,7 @@ async function buildLandmarks() {
   landmarkGroup = new THREE.Group();
   planet.add(landmarkGroup);
   clickables.length = 0; animated.length = 0; pins.length = 0; landmarkDirs = [];
-  const builders = { about: cabin, blender: blenderSpot, touch: tower, bees: beeSpot, ceramics: kilnSpot };
+  const builders = { about: cabin, blender: blenderSpot, touch: screen, bees: beeSpot, ceramics: kilnSpot };
   for (const L of LANDMARKS) {
     const dir = findLand(L.pref, landmarkDirs);
     landmarkDirs.push(dir);
@@ -386,23 +414,6 @@ async function buildLandmarks() {
     pin.position.set(0, 3.2, 0);
     obj.add(pin);
     pins.push({ el, obj, L });
-  }
-}
-
-// ---------------------------------------------------------------- orbiting bees
-const flyers = new THREE.Group();
-planet.add(flyers);
-async function setBees(n) {
-  while (flyers.children.length > n) flyers.remove(flyers.children.at(-1));
-  while (flyers.children.length < n) {
-    const pivot = new THREE.Object3D();
-    pivot.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
-    const b = await loadModel("bee");
-    b.scale.setScalar(0.35);
-    b.position.y = R + 2.2 + Math.random() * 1.2;
-    pivot.add(b);
-    pivot.userData = { speed: 0.25 + Math.random() * 0.25, bee: b };
-    flyers.add(pivot);
   }
 }
 
@@ -470,7 +481,6 @@ P = PALETTES.earth;
 terrain = { sea: 0, height: 1.3 };
 controls.autoRotate = !reducedMotion;
 applySky(10.5);
-setBees(6);
 noise = new SimplexNoise({ random: rng(SEED) });
 buildPlanet();
 buildLandmarks().then(() => buildScatter(SEED));
@@ -482,10 +492,6 @@ renderer.setAnimationLoop(() => {
   const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05); last = now; t += dt;
   if (!flying) controls.update();
   if (oceanMesh && !reducedMotion) animateOcean(t);
-  flyers.children.forEach((p, i) => {
-    if (!reducedMotion) p.rotateX(p.userData.speed * dt);
-    flapWings(p.userData.bee, t + i);
-  });
   animated.forEach(a => a.fn(reducedMotion ? 0 : t));
   // hide pins on the far side of the planet
   camDir.copy(camera.position).normalize();

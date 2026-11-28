@@ -1,8 +1,8 @@
 // Ceramics: a pottery wheel with a pot on it, a shelf of finished pieces and a kiln. Click a piece to throw it on the wheel.
 import { THREE, setupRenderer, autoResize, flatMat, tween, lathePot, POT_SHAPES } from "../shared/three-kit.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { mountNav, reducedMotion } from "../shared/ui.js";
-import { CERAMICS } from "../content.js";
+import { mountNav, reducedMotion, mountPhotos } from "../shared/ui.js";
+import { CERAMICS, CERAMICS_PHOTOS } from "../content.js";
 
 mountNav();
 
@@ -169,3 +169,5 @@ CERAMICS.forEach(c => {
   b.addEventListener("click", () => { throwPiece(c); stage.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" }); });
   list.append(b);
 });
+
+mountPhotos(document.querySelector("[data-photos]"), CERAMICS_PHOTOS);
