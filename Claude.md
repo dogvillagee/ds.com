@@ -29,8 +29,11 @@ Live at https://dogvillagee.github.io/ds.com/ (repo `dogvillagee/ds.com`). Every
 - Follow `Design.md`. If a change breaks a rule there, update `Design.md` in the same change and log it.
 - Every 3D material: `flatShading: true`.
 - No customisation UI (no Tweak panels, sliders). The owner wants the world to be a portrait, not a toy. Exception: the Blender page placing toolbar, which the owner asked to keep.
+- Navigation goes through the home planet. Subpages show only a Home button; never add links from one subpage to another.
+- The Bees page is look-only: no click or hover interactions there.
 - All URLs relative (`models/x.glb`, `about.html`), never `/x`: the site lives under `/ds.com/` on GitHub Pages. Vite `base` is `./`.
 - New page = HTML entry at repo root + `src/pages/<page>.js` + entry in `vite.config.js` inputs + `PAGES` in `src/shared/ui.js` + a landmark in `src/pages/home.js`.
+- New Blender project = a builder in `blender/build_assets.py` that returns an island (use `island_base`), exported as a GLB; then replace the empty `island` entry in `ISLANDS` in `src/pages/blender.js` (or add one).
 - Wrap all `localStorage` access in try/catch.
 - Check changes visually (Playwright screenshot) before calling them done.
 - Iterate only when the owner asks; log big decisions in `Design.md`.

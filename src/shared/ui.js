@@ -3,7 +3,7 @@
 import "./style.css";
 
 export const PAGES = [
-  { file: "index.html", href: "./", label: "Planet", color: "#7FB069" },
+  { file: "index.html", href: "./", label: "Home", color: "#7FB069" },
   { file: "about.html", href: "about.html", label: "About", color: "#3A86FF" },
   { file: "blender.html", href: "blender.html", label: "Blender", color: "#FF7B54" },
   { file: "touch.html", href: "touch.html", label: "TouchDesigner", short: "TD", color: "#5B3FD9" },
@@ -90,11 +90,8 @@ export function mountNav() {
   const nav = document.createElement("nav");
   nav.className = "nav";
   nav.setAttribute("aria-label", "Main");
-  nav.innerHTML = `
-    <a class="nav-logo" href="./">${HEX_LOGO}<span>Daniel</span></a>
-    <div class="nav-links">
-      ${PAGES.map(p => `<a href="${p.href}" ${p.file === here ? 'aria-current="page"' : ""}><span class="dot" style="background:${p.color}"></span>${p.short ? `<span class="long">${p.label}</span><span class="short" aria-hidden="true">${p.short}</span>` : p.label}</a>`).join("")}
-    </div>`;
+  // Subpages only link back Home: visitors pick the next page from a pin on the planet.
+  nav.innerHTML = `<a class="nav-logo" href="./">${HEX_LOGO}<span>Daniel</span></a>${here === "index.html" ? "" : `<a class="nav-home" href="./">Home</a>`}`;
   document.body.prepend(nav);
 }
 

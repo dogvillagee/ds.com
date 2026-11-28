@@ -1,21 +1,20 @@
 // The custom hive design: a brood box with an observation window. A clear plastic panel sits over the
-// frames, and a hinged wooden cover closes over that. Click the model (or the button) to open/close it.
-import { THREE, setupRenderer, autoResize, loadModel, flapWings, flatMat, tween } from "../shared/three-kit.js";
+// frames, and a hinged wooden cover closes over that. Look only: it turns slowly and the cover opens and closes by itself.
+import { THREE, setupRenderer, autoResize, loadModel, flapWings, flatMat } from "../shared/three-kit.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { reducedMotion } from "../shared/ui.js";
 
 export function customHive(root) {
   if (!root) return;
   const canvas = root.querySelector("canvas");
-  const btn = root.querySelector("button");
   const renderer = setupRenderer(canvas, { alpha: true });
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   camera.position.set(4.2, 3.2, 6.2);
   const controls = new OrbitControls(camera, canvas);
-  controls.enablePan = false;
-  controls.enableDamping = true;
-  controls.enableZoom = false; // page scroll wins over zoom here
+  controls.enabled = false;
+  controls.autoRotate = !reducedMotion;
+  controls.autoRotateSpeed = 1.2;
   controls.target.set(0, 1.1, 0);
   autoResize(renderer, camera);
 
@@ -82,31 +81,13 @@ export function customHive(root) {
     });
   }
 
-  let open = false;
-  const setOpen = async want => {
-    open = want;
-    btn.textContent = open ? "Close the cover" : "Open the cover";
-    btn.setAttribute("aria-pressed", open);
-    const from = hinge.rotation.x, to = open ? Math.PI / 2 * 0.98 : 0;
-    await tween(reducedMotion ? 1 : 700, k => { hinge.rotation.x = from + (to - from) * k; });
+  // cover: open for a while, closed for a while, on a loop
+  const coverAngle = t => {
+    if (reducedMotion) return Math.PI / 2 * 0.98;
+    const k = (t % 8) / 8; // 8 s cycle: closed, swing open, stay open, swing shut
+    const e = k < 0.25 ? 0 : k < 0.35 ? (k - 0.25) / 0.1 : k < 0.8 ? 1 : k < 0.9 ? 1 - (k - 0.8) / 0.1 : 0;
+    return Math.PI / 2 * 0.98 * (e * e * (3 - 2 * e));
   };
-  btn.addEventListener("click", () => setOpen(!open));
-  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
-  let down;
-  canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
-  canvas.addEventListener("pointerup", e => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
-    const r = canvas.getBoundingClientRect();
-    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(mouse, camera);
-    if (ray.intersectObject(hive, true).length) setOpen(!open);
-  });
-  canvas.addEventListener("pointermove", e => {
-    const r = canvas.getBoundingClientRect();
-    mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(mouse, camera);
-    canvas.style.cursor = ray.intersectObject(hive, true).length ? "pointer" : "";
-  });
 
   // only render while on screen
   let visible = false;
@@ -116,6 +97,7 @@ export function customHive(root) {
     if (!visible) return;
     t += 0.016;
     controls.update();
+    hinge.rotation.x = coverAngle(t);
     bees.forEach((b, i) => {
       const h = b.userData.home;
       b.position.set(h.x + Math.sin(t * 0.8 + i) * 0.12, h.y + Math.cos(t * 1.1 + i * 2) * 0.06, h.z);

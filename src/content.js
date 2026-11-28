@@ -27,8 +27,7 @@ export const ROOM_NOTES = {
   },
   jar: {
     title: "The honey jar",
-    body: "From my own hives. Head to the Bees page to meet the colony.",
-    link: { href: "bees.html", label: "Visit the hives" },
+    body: "From my own hives. The colony lives by the hives on the planet.",
   },
   lamp: {
     title: "The lamp",
@@ -36,8 +35,7 @@ export const ROOM_NOTES = {
   },
   poster: {
     title: "The poster",
-    body: "A fox I modelled in Blender. There are more on the Blender page, and you can spin every one of them.",
-    link: { href: "blender.html", label: "See the Blender work" },
+    body: "A fox I modelled in Blender. There are more by the Blender logo on the planet.",
   },
   window: {
     title: "The window",
@@ -46,12 +44,10 @@ export const ROOM_NOTES = {
   pot: {
     title: "The pot",
     body: "Thrown on the wheel, trimmed, glazed and fired. It holds pens now.",
-    link: { href: "ceramics.html", label: "See the ceramics" },
   },
   synth: {
     title: "The controller",
     body: "A MIDI controller that drives TouchDesigner. Sound, a webcam or a mouse can drive the pieces on the TouchDesigner page.",
-    link: { href: "touch.html", label: "See the visuals" },
   },
 };
 

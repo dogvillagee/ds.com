@@ -4,17 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Daniel's bees</title>
-  <meta name="description" content="Daniel's beekeeping: a low-poly hive, a swarm that follows your cursor, and a year in the apiary.">
+  <meta name="description" content="Daniel's beekeeping: a low-poly hive, honey, a hive of my own design and a year in the apiary.">
   <link rel="icon" href="favicon.svg">
 </head>
 <body class="page-bees">
   <main>
     <section class="stage">
-      <canvas class="gl" aria-label="A low-poly honeycomb with a hive and a swarm of bees. Bees follow your cursor. Click cells to fill them with honey. Click the hive to wake more bees."></canvas>
+      <canvas class="gl" aria-label="A low-poly honeycomb field around a hive. Honey fills the comb in slow waves while a swarm of bees circles the hive."></canvas>
       <div class="hero-copy">
         <h1 class="display">Keeping<br>bees.</h1>
-        <p class="lede">The bees follow your cursor. Click the comb and they cap it with honey. Knock on the hive and more come out.</p>
-        <p class="hud"><span data-capped></span></p>
+        <p class="lede">My hives, my honey and a hive I designed myself.</p>
       </div>
     </section>
     <div class="content">
@@ -26,7 +25,7 @@
         <div class="hive-layout">
         <figure class="apiary">
           <video src="videos/apiary.mp4" poster="renders/apiary.png" muted loop playsinline autoplay preload="metadata"></video>
-          <figcaption>The apiary, modelled in Blender. <a href="blender.html">More models</a></figcaption>
+          <figcaption>The apiary, modelled in Blender.</figcaption>
         </figure>
         <div class="hives" data-hives></div>
         </div>
@@ -37,10 +36,9 @@
       </section>
       <section class="section">
         <h2>A hive of my own design</h2>
-        <p>A brood box with an observation window. A clear plastic panel keeps the bees in; a hinged cover closes over it to keep the colony dark. Click the hive to open or close the cover, drag to turn it.</p>
+        <p>A brood box with an observation window. A clear plastic panel keeps the bees in; a hinged cover closes over it to keep the colony dark, and swings down when you want to look inside.</p>
         <div class="custom-hive" data-custom-hive>
           <canvas aria-label="3D model of Daniel's custom beehive with a hinged cover over a plastic observation window"></canvas>
-          <button type="button" class="btn" aria-pressed="false">Open the cover</button>
         </div>
         <section class="cad">
           <h3>Drawings</h3>
@@ -49,13 +47,11 @@
       </section>
       <section class="section">
         <h2>A beekeeping year</h2>
-        <p>Pick a season to see what the bees are up to and what the beekeeper should be doing.</p>
-        <div class="year" data-year role="group" aria-label="Season"></div>
-        <div class="season-out" data-season aria-live="polite"></div>
+        <p>What the bees are up to in each season, and what the beekeeper should be doing.</p>
+        <div class="year" data-year></div>
       </section>
       <section class="section">
         <h2>Things bees know</h2>
-        <p>Click a cell to turn it over.</p>
         <div class="facts" data-facts></div>
       </section>
     </div>

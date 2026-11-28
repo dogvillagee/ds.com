@@ -284,15 +284,17 @@ def deer():
         ico(0.035, 1, (0, -1.14, 1.6), color=D),
         cone(0.08, 0, 0.22, 4, (-0.17, -0.74, 1.82), rot=(0, -1.0, 0), color=T),
         cone(0.08, 0, 0.22, 4, (0.17, -0.74, 1.82), rot=(0, 1.0, 0), color=T),
-        ico(0.03, 1, (-0.11, -0.95, 1.73), color=D),
-        ico(0.03, 1, (0.11, -0.95, 1.73), color=D),
+        ico(0.03, 1, (-0.1, -0.95, 1.73), scale=(0.5, 1, 1), color=D),
+        ico(0.03, 1, (0.1, -0.95, 1.73), scale=(0.5, 1, 1), color=D),
         cone(0.08, 0, 0.18, 5, (0, 0.62, 1.15), rot=(math.radians(-50), 0, 0), color=C),
     ]
     # spots
     rnd = random.Random(7)
     for i in range(6):
-        parts.append(ico(0.045, 1, (rnd.choice((-1, 1)) * 0.22, rnd.uniform(-0.3, 0.4), rnd.uniform(1.08, 1.18)),
-                         color=C))
+        # flat dots pressed onto the flank: solve the body ellipsoid at 0.8 of its radius
+        y, z = rnd.uniform(-0.3, 0.3), rnd.uniform(1.06, 1.16)
+        x = 0.275 * math.sqrt(max(0.0, 0.64 - (y / 0.6) ** 2 - ((z - 1.05) / 0.275) ** 2))
+        parts.append(ico(0.045, 1, ((i % 2 * 2 - 1) * x, y, z), scale=(0.35, 1, 1), color=C))
     # antlers
     A = "#E6D2AE"
     for sx in (-1, 1):
@@ -662,38 +664,85 @@ def gargoyle():
 # ---------------------------------------------------------------- diorama
 
 
-def island_base(radius=3.0):
-    top = cyl(radius, 0.3, 6, (0, 0, -0.15), color="#6FA34F", jitter=0.0)
+def island_base(radius=3.0, pond=(1.2, 0.9), top_color="#6FA34F"):
+    top = cyl(radius, 0.3, 6, (0, 0, -0.15), color=top_color, jitter=0.0)
     dirt = cone(radius * 0.98, radius * 0.35, 1.6, 6, (0, 0, -1.1), rot=(math.pi, 0, 0), color="#7A4E2D", jitter=0.08)
     dirt2 = cone(radius * 0.5, 0.1, 0.9, 6, (0.4, 0.2, -2.2), rot=(math.pi, 0, 0.5), color="#5C3A22", jitter=0.06)
-    pond = cyl(0.8, 0.05, 6, (1.2, 0.9, 0.01), rot=(0, 0, 0.3), color="#5BA4CF")
-    return root("island_base", [join([top, dirt, dirt2], "island_ground"), pond])
+    kids = [join([top, dirt, dirt2], "island_ground")]
+    if pond:
+        kids.append(cyl(0.8, 0.05, 6, (pond[0], pond[1], 0.01), rot=(0, 0, 0.3), color="#5BA4CF"))
+    return root("island_base", kids)
+
+
+def scatter(parts, rnd, make, n, rmin, rmax, keep_out, seed0):
+    """Drop n small things on the island, skipping anything within keep_out circles (x, y, r)."""
+    done = 0
+    for _ in range(n * 20):
+        if done == n:
+            break
+        a, rr = rnd.random() * math.tau, rnd.uniform(rmin, rmax)
+        x, y = math.cos(a) * rr, math.sin(a) * rr
+        if any(math.hypot(x - kx, y - ky) < kr for kx, ky, kr in keep_out):
+            continue
+        parts.append(place(make(seed0 + done), (x, y, 0), a))
+        keep_out.append((x, y, 0.18))
+        done += 1
 
 
 def diorama():
-    parts = [island_base()]
+    """Nature island: every animal and plant. Trees keep at least 0.2 between canopies."""
+    pond = (1.35, -1.05)
+    parts = [island_base(pond=pond)]
     rnd = random.Random(3)
-    parts.append(place(fox(), (-0.9, -0.4, 0), 0.6, 0.55))
-    parts.append(place(deer(), (0.6, -0.2, 0), -0.4, 0.55))
-    parts.append(place(hive(), (-1.5, 1.4, 0), 0.4, 0.55))
-    b = bee()
-    parts.append(place(b, (-1.0, 0.8, 1.3), 1.0, 0.5))
-    parts.append(place(pine(1, 1.3), (1.9, -0.6, 0), 0))
-    parts.append(place(pine(2, 1.0), (2.3, 0.3, 0), 0))
-    parts.append(place(oak(3, 1.1), (-0.2, 1.6, 0), 0))
-    parts.append(place(birch(4, 1.0), (0.4, 2.2, 0), 0))
-    parts.append(place(rock(5, 1.0), (1.4, -1.6, 0), 0.2))
-    parts.append(place(rock(6, 0.6), (-2.3, -0.3, 0), 1.0))
-    parts.append(place(mushroom(7, 1.0), (-0.4, -1.5, 0), 0))
-    parts.append(place(mushroom(8, 0.7, "#F2A900"), (-0.2, -1.8, 0), 0))
+    trees = [  # (builder, x, y, canopy radius)
+        (lambda: pine(1, 1.2), 2.0, 0.95, 0.66),
+        (lambda: pine(2, 0.95), 0.85, 2.05, 0.52),
+        (lambda: oak(3, 1.0), -1.05, 1.75, 0.8),
+        (lambda: birch(4, 1.0), -2.15, 0.35, 0.4),
+    ]
+    for i, (mk, x, y, cr) in enumerate(trees):
+        for mk2, x2, y2, cr2 in trees[i + 1:]:
+            assert math.hypot(x - x2, y - y2) > cr + cr2 + 0.2, "trees touch"
+        parts.append(place(mk(), (x, y, 0), 0))
+    animals = [  # (builder, x, y, rot, scale, footprint)
+        (fox, -0.95, -0.55, 0.6, 0.55, 0.45),
+        (deer, 0.3, -0.05, -0.4, 0.55, 0.5),
+        (rabbit, -0.25, -1.65, -0.3, 0.45, 0.3),
+        (hedgehog, -1.85, -1.0, 0.8, 0.45, 0.3),
+        (owl, 0.0, 1.0, 0.2, 0.42, 0.35),
+    ]
+    for mk, x, y, rz, sc, _ in animals:
+        parts.append(place(mk(), (x, y, 0), rz, sc))
+    parts.append(place(frog(), (pond[0], pond[1], 0.03), 0.9, 0.36))
+    parts.append(place(bee(), (-0.6, 0.3, 1.45), 1.0, 0.5))
+    parts.append(place(rock(5, 0.9), (2.25, -0.35, 0), 0.2))
+    parts.append(place(mushroom(7, 1.0), (-1.4, -1.85, 0), 0))
+    parts.append(place(mushroom(8, 0.7, "#F2A900"), (-1.1, -2.1, 0), 0))
+    keep = [(x, y, cr + 0.1) for _, x, y, cr in trees] + [(a[1], a[2], a[5]) for a in animals]
+    keep += [(pond[0], pond[1], 0.95), (2.25, -0.35, 0.5), (-1.25, -2.0, 0.3)]
     petals = ["#FF7B54", "#FFFFFF", "#B48CF2", "#FF4FA3"]
-    for i in range(14):
-        a, rr = rnd.random() * math.tau, rnd.uniform(0.6, 2.4)
-        parts.append(place(flower(20 + i, 0.8, rnd.choice(petals)), (math.cos(a) * rr, math.sin(a) * rr - 0.2, 0), a))
-    for i in range(18):
-        a, rr = rnd.random() * math.tau, rnd.uniform(0.4, 2.5)
-        parts.append(place(grass(40 + i, 1.0), (math.cos(a) * rr, math.sin(a) * rr, 0), a))
+    scatter(parts, rnd, lambda sd: flower(sd, 0.8, rnd.choice(petals)), 14, 0.6, 2.4, keep, 20)
+    scatter(parts, rnd, lambda sd: grass(sd, 1.0), 18, 0.4, 2.5, keep, 40)
     return root("diorama", parts)
+
+
+def gothic_island():
+    """Architecture island: the cathedral, the portal and a gargoyle, with a paved path."""
+    parts = [island_base(pond=None, top_color="#8FB878")]
+    parts.append(place(cathedral(), (0.45, 0.55, 0), 0, 0.38))
+    parts.append(place(gothic_portal(), (-1.55, -0.9, 0), 0.35, 0.32))
+    parts.append(place(gargoyle(), (1.55, -1.45, 0), -0.5, 0.42))
+    for i in range(6):  # stepping stones from the front edge to the west front
+        x, y = 0.45 + math.sin(i * 1.3) * 0.12, -2.2 + i * 0.3
+        parts.append(cyl(0.16, 0.04, 6, (x, y, 0.02), rot=(0, 0, i), color="#C9C2B6"))
+    parts.append(place(pine(11, 0.8), (-1.9, 1.3, 0), 0))
+    parts.append(place(pine(12, 0.65), (2.3, -0.2, 0), 0))
+    return root("gothic_island", parts)
+
+
+def island():
+    """An empty island: the next project goes here."""
+    return root("island", [island_base(pond=None)])
 
 
 def apiary():
@@ -835,8 +884,9 @@ ASSETS = {
     "flower": lambda: flower(9, 1.0), "diorama": diorama,
     "rabbit": rabbit, "hedgehog": hedgehog, "owl": owl, "frog": frog, "apiary": apiary,
     "cathedral": cathedral, "gothic_portal": gothic_portal, "gargoyle": gargoyle,
+    "gothic_island": gothic_island, "island": island,
 }
-TURNTABLES = ["diorama", "fox", "deer", "bee", "hive", "skep", "rabbit", "hedgehog", "owl", "frog", "apiary", "cathedral", "gothic_portal", "gargoyle"]
+TURNTABLES = ["diorama", "fox", "deer", "bee", "hive", "skep", "rabbit", "hedgehog", "owl", "frog", "apiary", "cathedral", "gothic_portal", "gargoyle", "gothic_island"]
 
 for name, fn in ASSETS.items():
     if ONLY and name not in ONLY:

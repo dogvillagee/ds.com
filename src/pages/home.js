@@ -298,41 +298,46 @@ function screen() {
   }));
   pic.position.set(0, 1.75, 0.065);
   g.add(bezel, pic);
-  // speaker stacks
-  for (const x of [-1.25, 1.25]) {
-    const spk = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.7, 0.4), flatMat("#1D2433"));
-    spk.position.set(x, 0.35, 0.2);
-    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.04, 8), flatMat("#5B3FD9"));
-    cone.rotation.x = Math.PI / 2;
-    cone.position.set(x, 0.42, 0.41);
-    g.add(spk, cone);
-  }
-  // patch desk with glowing knobs, cable to the screen
-  const desk = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.35, 0.4), flatMat("#3A3360"));
-  desk.position.set(0.1, 0.18, 0.95);
-  g.add(desk);
-  ["#3EE6E0", "#FF4FA3", "#FFC53D"].forEach((c, i) => {
-    const k = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 6), flatMat(c, { emissive: c, emissiveIntensity: 0.8 }));
-    k.position.set(-0.1 + i * 0.2, 0.38, 0.95);
-    g.add(k);
-  });
-  const cable = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.1, 0.2, 0.75), new THREE.Vector3(0.3, 0.05, 0.4), new THREE.Vector3(0.7, 0.05, 0.1), new THREE.Vector3(0.8, 0.6, 0),
-  ]), 12, 0.025, 4), flatMat("#1D2433"));
-  g.add(cable);
   animated.push({ obj: g, fn: t => { uniforms.uTime.value = t; } });
   return g;
 }
 
-async function blenderSpot() {
+// Blender: the logo, extruded and faceted. Orange ring with three arms, white eye, blue pupil.
+function blenderSpot() {
   const g = new THREE.Group();
-  const church = await loadModel("cathedral"); church.scale.setScalar(0.2); church.position.set(0.15, 0, -0.1); church.rotation.y = 0.5;
-  const fox = await loadModel("fox"); fox.scale.setScalar(0.35); fox.position.set(-0.75, 0, 0.55); fox.rotation.y = 0.9;
-  const pine = await loadModel("pine"); pine.scale.setScalar(0.55); pine.position.set(0.85, 0, 0.6);
-  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), flatMat("#FF7B54", { emissive: "#FF7B54", emissiveIntensity: 0.35 }));
-  gem.position.set(-0.6, 1.7, -0.4);
-  g.add(church, fox, pine, gem);
-  animated.push({ obj: g, fn: t => { gem.rotation.y = t; gem.position.y = 1.7 + Math.sin(t * 2) * 0.12; fox.position.y = Math.max(0, Math.sin(t * 3)) * 0.1; } });
+  const glow = c => flatMat(c, { emissive: c, emissiveIntensity: 0.45 }); // faces the camera, so keep it lit from any side
+  const orange = glow("#E87D0D"), extrude = (shape, depth, m) => {
+    const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 14 });
+    geo.translate(0, 0, -depth / 2);
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.castShadow = true;
+    return mesh;
+  };
+  const ring = new THREE.Shape().absarc(0, 0, 1, 0, Math.PI * 2);
+  ring.holes.push(new THREE.Path().absarc(0, 0, 0.62, 0, Math.PI * 2, true));
+  const logo = new THREE.Group();
+  logo.add(extrude(ring, 0.36, orange));
+  // arms: parallel bars leaving the ring to the upper left, rounded tips
+  const ang = Math.PI - 0.38, dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx;
+  for (const [y, len, w] of [[0.5, 2.0, 0.27], [-0.05, 1.45, 0.23], [-0.55, 0.95, 0.19]]) {
+    const sx = -Math.sqrt(Math.max(0, 0.66 - y * y)), sy = y; // start inside the orange ring
+    const arm = new THREE.Shape();
+    arm.moveTo(sx + nx * w, sy + ny * w);
+    arm.lineTo(sx + nx * w + dx * len, sy + ny * w + dy * len);
+    arm.absarc(sx + dx * len, sy + dy * len, w, ang + Math.PI / 2, ang - Math.PI / 2, true);
+    arm.lineTo(sx - nx * w, sy - ny * w);
+    logo.add(extrude(arm, 0.34, orange));
+  }
+  logo.add(extrude(new THREE.Shape().absarc(0, 0, 0.62, 0, Math.PI * 2), 0.28, glow("#FFFFFF")));
+  logo.add(extrude(new THREE.Shape().absarc(0.04, -0.02, 0.36, 0, Math.PI * 2), 0.4, glow("#265787")));
+  logo.scale.setScalar(0.85);
+  logo.position.y = 2.0;
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.1, 1.2, 6), flatMat("#7A4E2D"));
+  post.position.y = 0.6;
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.2, 6), flatMat("#8A817C"));
+  plinth.position.y = 0.1;
+  g.add(logo, post, plinth);
+  animated.push({ obj: g, fn: t => { logo.position.y = 2.0 + Math.sin(t * 1.5) * 0.06; logo.lookAt(camera.position); } }); // logo always faces the viewer
   return g;
 }
 
