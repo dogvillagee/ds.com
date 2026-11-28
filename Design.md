@@ -19,10 +19,13 @@ References the owner likes: PostHog (playful, toy-like UI, windows you can drag,
 
 ## Type
 
-- One family: **Fredoka** (Google Fonts, variable: `wdth`, `wght` up to 700). Rounded and playful. Stand-in for Calvino (the owner's pick from Census, Groteskable, Calvino, Oigle, Fillmore), which is commercial: buy a web licence, self-host the woff2 in `public/fonts/` and change `--font`.
-  - Display: 800 weight, condensed width (`wdth` 75), tight leading (0.9), sentence case.
-  - Body: 400 weight, normal width, 1.55 line-height, max 64ch.
-  - UI: 600 weight, 0.95rem.
+- Two families (Google Fonts):
+  - **Unbounded** (`--font-display`): headings, the Home chip, pin labels, buttons. Wide, geometric, a little chunky: it echoes the faceted 3D without being childish.
+  - **Figtree** (`--font`): body text. Friendly geometric sans, easy to read at length.
+- Calvino (the owner's earlier pick) needs a paid web licence; to use it, self-host the woff2 in `public/fonts/` and point `--font-display` at it.
+  - Display: Unbounded 800, leading 1, letter-spacing -0.03em, sentence case.
+  - Body: Figtree 400, 1.55 line-height, max 64ch.
+  - UI: Unbounded 600-700, 0.9-1rem.
 - No all-caps labels. No eyebrow labels above headings. No mono labels.
 
 ## Shared tokens
@@ -89,5 +92,6 @@ UI chrome: 2px ink outlines, hard offset shadow `4px 4px 0 var(--ink)`, radius 1
 - 2026-11-28 (owner feedback, round 4): Blender pin is the Blender logo; Blender page is three project islands; trees on the nature island keep 0.2 apart (asserted in build_assets.py); deer spots and eyes sit on the body. TD pin is only the screen. Bees page is look-only. Nav: "Planet" renamed Home, subpages link only Home and no longer link to each other. New home hero copy.
 - 2026-11-28: planet zoomed in; home background earthy brown instead of sky; font Bricolage Grotesque → Fredoka. Git tag `before-earthy-style` marks the version before this, to roll back.
 - 2026-11-28: nav is one "Home" chip (the old "Daniel" logo and separate Home button merged). Planet pins fade in and out smoothly and skip the hover pop while dragging.
+- 2026-11-28: Fredoka replaced by Unbounded (display) + Figtree (body) after owner feedback: Fredoka felt too soft everywhere.
 - Own photos: lists in `src/content.js` / `src/bees-content.js`, files in `public/photos/<section>/`. A photo section hides itself while its list is empty.
 - TD palettes are 3-colour swatch cycles (same in GLSL and on CPU) so the swatch shown is the colour you get.

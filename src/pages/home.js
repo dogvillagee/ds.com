@@ -497,9 +497,9 @@ renderer.setAnimationLoop(() => {
   camDir.copy(camera.position).normalize();
   pins.forEach(p => {
     p.obj.getWorldPosition(tmp);
-    // fade over a wide band so fast spins don't make labels blink
-    const k = THREE.MathUtils.smoothstep(tmp.normalize().dot(camDir), 0.02, 0.25);
-    p.fade += (k - p.fade) * 0.12;
+    // ease towards the target opacity so fast spins don't make labels blink
+    const k = THREE.MathUtils.smoothstep(tmp.normalize().dot(camDir), 0.08, 0.2);
+    p.fade += (k - p.fade) * Math.min(1, dt * 7); // about a quarter second, any frame rate
     p.el.style.opacity = p.fade.toFixed(3);
     p.el.style.pointerEvents = p.fade > 0.5 ? "auto" : "none";
   });
