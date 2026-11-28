@@ -90,8 +90,8 @@ export function mountNav() {
   const nav = document.createElement("nav");
   nav.className = "nav";
   nav.setAttribute("aria-label", "Main");
-  // Subpages only link back Home: visitors pick the next page from a pin on the planet.
-  nav.innerHTML = `<a class="nav-logo" href="./">${HEX_LOGO}<span>Daniel</span></a>${here === "index.html" ? "" : `<a class="nav-home" href="./">Home</a>`}`;
+  // One button: back to the planet. Visitors pick the next page from a pin there.
+  nav.innerHTML = `<a class="nav-logo" href="./">${HEX_LOGO}<span>Home</span></a>`;
   document.body.prepend(nav);
 }
 

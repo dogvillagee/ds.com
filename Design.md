@@ -11,7 +11,7 @@ References the owner likes: PostHog (playful, toy-like UI, windows you can drag,
 ## Core rules
 
 1. **Facets, always.** `flatShading: true` on every Three.js material. Blender assets use flat shading and low face counts (most props under 2k tris).
-2. **The planet is the nav.** Pins on the home planet are the only way into a page. Subpages show just a Home button, no links to each other, so visitors always go back to the planet and pick the next pin.
+2. **The planet is the nav.** Pins on the home planet are the only way into a page. The only nav is the hex "Home" chip top-left, no links between pages, so visitors always go back to the planet and pick the next pin.
 3. **Look, don't edit.** No customisation panels or sliders. Visitors explore and poke (spin, click, hover, things react), but the world stays Daniel's. One exception the owner asked for: on the Blender page visitors can place Blender models on the meadow (toolbar + Undo/Clear). Nothing is saved.
 4. **One bold thing per page.** The 3D scene is the bold thing. Text and UI around it stay quiet.
 5. **Motion answers people.** Ambient motion is slow (planet spin, bees circling the hive). Fast motion only happens after a click or drag.
@@ -51,7 +51,7 @@ UI chrome: 2px ink outlines, hard offset shadow `4px 4px 0 var(--ink)`, radius 1
 
 ```
 +------------------------------------------------------+
-| (logo chip)                                   [Home] |  Home button on subpages only
+| (Home chip)                                          |  one chip: hex logo + "Home"
 |                                                      |
 |            full-bleed 3D scene (canvas)              |
 |                                                      |
@@ -88,5 +88,6 @@ UI chrome: 2px ink outlines, hard offset shadow `4px 4px 0 var(--ink)`, radius 1
 - 2026-11-28 (owner feedback): Blender placing toolbar back; Gothic set (cathedral WIP, portal, gargoyle); photo slots for Blender / Bees / Ceramics; custom hive model; bees kept out of the hive; home bees only at the hive landmark; new Blender and TouchDesigner landmarks; ceramics landmark moved off the bottom.
 - 2026-11-28 (owner feedback, round 4): Blender pin is the Blender logo; Blender page is three project islands; trees on the nature island keep 0.2 apart (asserted in build_assets.py); deer spots and eyes sit on the body. TD pin is only the screen. Bees page is look-only. Nav: "Planet" renamed Home, subpages link only Home and no longer link to each other. New home hero copy.
 - 2026-11-28: planet zoomed in; home background earthy brown instead of sky; font Bricolage Grotesque → Fredoka. Git tag `before-earthy-style` marks the version before this, to roll back.
+- 2026-11-28: nav is one "Home" chip (the old "Daniel" logo and separate Home button merged). Planet pins fade in and out smoothly and skip the hover pop while dragging.
 - Own photos: lists in `src/content.js` / `src/bees-content.js`, files in `public/photos/<section>/`. A photo section hides itself while its list is empty.
 - TD palettes are 3-colour swatch cycles (same in GLSL and on CPU) so the swatch shown is the colour you get.

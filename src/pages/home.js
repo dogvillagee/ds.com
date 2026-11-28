@@ -415,7 +415,7 @@ async function buildLandmarks() {
     const pin = new CSS2DObject(el);
     pin.position.set(0, 3.2, 0);
     obj.add(pin);
-    pins.push({ el, obj, L });
+    pins.push({ el, obj, L, fade: 0 });
   }
 }
 
@@ -435,7 +435,7 @@ function pick(e) {
   const hit = ray.intersectObjects([planetMesh, ...clickables], false)[0];
   return hit?.object.userData.landmark ?? null;
 }
-canvas.addEventListener("pointermove", e => { if (!flying) hot(pick(e)); });
+canvas.addEventListener("pointermove", e => { if (!flying && !e.buttons) hot(pick(e)); }); // no hover pop while dragging
 let down;
 canvas.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
 canvas.addEventListener("pointerup", e => {
@@ -497,7 +497,11 @@ renderer.setAnimationLoop(() => {
   camDir.copy(camera.position).normalize();
   pins.forEach(p => {
     p.obj.getWorldPosition(tmp);
-    p.el.classList.toggle("hidden", tmp.normalize().dot(camDir) < 0.15);
+    // fade over a wide band so fast spins don't make labels blink
+    const k = THREE.MathUtils.smoothstep(tmp.normalize().dot(camDir), 0.02, 0.25);
+    p.fade += (k - p.fade) * 0.12;
+    p.el.style.opacity = p.fade.toFixed(3);
+    p.el.style.pointerEvents = p.fade > 0.5 ? "auto" : "none";
   });
   sun.target.position.set(0, 0, 0);
   renderer.render(scene, camera);

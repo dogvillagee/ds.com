@@ -45,12 +45,6 @@ button { font: inherit; color: inherit; }
   padding: 6px 14px 6px 8px; box-shadow: var(--shadow);
 }
 .nav-logo svg { width: 26px; height: 26px; }
-.nav-home {
-  text-decoration: none; font-weight: 700; font-size: 0.95rem; padding: 8px 18px;
-  background: var(--pollen); border: 2px solid var(--line); border-radius: 999px; box-shadow: var(--shadow);
-}
-.nav-home:hover { background: #FFD66B; }
-.nav-home:active { box-shadow: 2px 2px 0 var(--ink); transform: translate(2px, 2px); }
 @media (max-width: 720px) {
   .nav { inset: 10px 10px auto 10px; }
 }
@@ -123,7 +117,7 @@ button { font: inherit; color: inherit; }
 .pin {
   cursor: pointer; background: var(--paper); border: 2px solid var(--line); border-radius: 999px;
   padding: 4px 12px; font-weight: 700; font-size: .95rem; box-shadow: 3px 3px 0 var(--ink);
-  white-space: nowrap; transition: transform .15s, background .15s; user-select: none;
+  white-space: nowrap; transition: transform .3s ease-out, background .3s ease-out, opacity .3s; user-select: none;
 }
 .pin:hover, .pin.hot { background: var(--pollen); transform: translateY(-3px) scale(1.06); }
 .pin.hidden { opacity: 0; pointer-events: none; }
