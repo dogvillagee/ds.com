@@ -104,7 +104,6 @@ button { font: inherit; color: inherit; }
   .hero-copy { left: 16px; right: 16px; bottom: auto; top: 76px; max-width: none; }
   .display { font-size: clamp(2.4rem, 13vw, 3.4rem); }
   .lede { font-size: 1rem; }
-  .page-home .hero-copy { top: auto; bottom: 64px; }
   .page-blender .hero-copy, .page-touch .hero-copy { top: 76px; }
 }
 
@@ -119,11 +118,6 @@ button { font: inherit; color: inherit; }
 .section:first-child { margin-top: 0; }
 @media (max-width: 720px) { .content { padding: 48px 16px 160px; } }
 
-.hint {
-  position: absolute; z-index: 5; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  background: var(--paper); border: 2px solid var(--line); border-radius: 999px; padding: 6px 14px;
-  font-weight: 600; box-shadow: var(--shadow); pointer-events: none; transition: opacity .4s;
-}
 
 /* 3D label chips (CSS2D) */
 .pin {
@@ -148,6 +142,15 @@ button { font: inherit; color: inherit; }
 /* ---------- home ---------- */
 .page-home { overflow: hidden; }
 .page-home .stage { background: linear-gradient(180deg, #bfd7ea, #f7e3c4); }
+/* home headline sits small in the top-left corner so the centred planet stays clear */
+.page-home .hero-copy { top: 84px; bottom: auto; max-width: min(340px, calc(100vw - 48px)); }
+.page-home .display { font-size: clamp(2.2rem, 4vw, 3.8rem); }
+.page-home .lede { font-size: 1.05rem; }
+@media (max-width: 720px) {
+  .page-home .hero-copy { top: 72px; max-width: none; }
+  .page-home .display { font-size: 2.2rem; }
+  .page-home .lede { font-size: .95rem; margin-top: 6px; }
+}
 body.night .hero-copy { color: #fff; }
 
 /* ---------- about ---------- */

@@ -62,7 +62,7 @@ UI chrome: 2px ink outlines, hard offset shadow `4px 4px 0 var(--ink)`, radius 1
 ```
 
 - Left-aligned text. Content column max 1120px, 24px gutters (16px on phones).
-- Home is the exception: the planet fills the viewport and the page does not scroll.
+- Home is the exception: the planet sits dead centre and the page does not scroll. The headline is small, in the top-left corner, clear of the planet. No hint pop-up.
 
 ## Assets
 

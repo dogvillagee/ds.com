@@ -31,13 +31,10 @@ controls.rotateSpeed = 0.5;
 let flying = false;
 autoResize(renderer, camera, (w, h) => {
   labels.setSize(w, h);
-  // Keep the planet huge: on narrow screens pull the camera back so it still mostly fits.
-  const wide = w / h > 1.1;
-  const fitDist = wide ? 39 : 52;
+  // Planet dead centre; pulled back far enough that the headline fits in the free corner.
+  const fitDist = w / h > 1.1 ? 46 : 74;
   if (!flying) camera.position.setLength(fitDist);
-  // Push the planet right on wide screens so the headline sits on sky, not land.
-  if (wide) camera.setViewOffset(w, h, -w * 0.1, 0, w, h);
-  else camera.setViewOffset(w, h, 0, h * 0.14, w, h); // phones: lift the planet above the headline
+  camera.clearViewOffset();
   controls.maxDistance = fitDist * 1.4;
 });
 
@@ -509,4 +506,3 @@ renderer.setAnimationLoop(() => {
   labels.render(scene, camera);
 });
 
-setTimeout(() => document.querySelector(".hint")?.style.setProperty("opacity", "0"), 4000);
