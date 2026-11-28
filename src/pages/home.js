@@ -470,9 +470,7 @@ function applySky(hour) {
   sun.position.set(Math.cos(a) * 40, Math.sin(a) * 30 + 8, 25);
   const day = THREE.MathUtils.smoothstep(Math.sin(a), -0.25, 0.35);
   const dusk = 1 - Math.abs(Math.sin(a));
-  const top = new THREE.Color("#0E1630").lerp(new THREE.Color("#BFD7EA"), day);
-  const bottom = new THREE.Color("#2A2350").lerp(new THREE.Color("#F7E3C4"), day).lerp(new THREE.Color("#FF9E6B"), dusk * day * 0.6);
-  stage.style.background = `linear-gradient(180deg, #${top.getHexString()}, #${bottom.getHexString()})`;
+  // background colour comes from CSS (.page-home .stage)
   sun.intensity = 0.4 + day * 2.6;
   sun.color.set("#ffffff").lerp(new THREE.Color("#FFB37A"), dusk * 0.7);
   hemi.intensity = 0.45 + day * 0.9;

@@ -19,7 +19,7 @@ References the owner likes: PostHog (playful, toy-like UI, windows you can drag,
 
 ## Type
 
-- One family: **Bricolage Grotesque** (Google Fonts, variable: `opsz`, `wdth`, `wght`).
+- One family: **Fredoka** (Google Fonts, variable: `wdth`, `wght` up to 700). Rounded and playful. Stand-in for Calvino (the owner's pick from Census, Groteskable, Calvino, Oigle, Fillmore), which is commercial: buy a web licence, self-host the woff2 in `public/fonts/` and change `--font`.
   - Display: 800 weight, condensed width (`wdth` 75), tight leading (0.9), sentence case.
   - Body: 400 weight, normal width, 1.55 line-height, max 64ch.
   - UI: 600 weight, 0.95rem.
@@ -40,7 +40,7 @@ UI chrome: 2px ink outlines, hard offset shadow `4px 4px 0 var(--ink)`, radius 1
 
 | Page | Biome | Sky / bg | Main | Accent | Mood |
 |---|---|---|---|---|---|
-| Home | Planet | `#BFD7EA` → `#F7E3C4` sky | ocean `#2F6690`, land `#7FB069`, sand `#E6C79C`, rock `#8A817C`, snow `#F4F4F4` | `#FFC53D` | morning, wide, curious |
+| Home | Planet | earthy `#D9C3A0` → `#B08A62` | ocean `#2F6690`, land `#7FB069`, sand `#E6C79C`, rock `#8A817C`, snow `#F4F4F4` | `#FFC53D` | morning, wide, curious |
 | About | Cabin | `#F3D9C9` | wood `#B5651D`, wall `#F6EBDD` | `#3A86FF` | warm desk, personal |
 | Blender | Meadow | `#DDE8C9` | moss `#3E6B48`, bark `#7A4E2D` | `#FF7B54` (Blender orange-ish) | outdoorsy gallery |
 | TouchDesigner | Signal | `#16122B` | violet `#5B3FD9`, cyan `#3EE6E0` | `#FF4FA3` | the only dark page, glowing |
@@ -87,5 +87,6 @@ UI chrome: 2px ink outlines, hard offset shadow `4px 4px 0 var(--ink)`, radius 1
 - 2026-11-27 (owner feedback): removed clouds and every Tweak/customise control; added Ceramics page + kiln landmark; site made fully relative-path for GitHub Pages; phone nav fits six items.
 - 2026-11-28 (owner feedback): Blender placing toolbar back; Gothic set (cathedral WIP, portal, gargoyle); photo slots for Blender / Bees / Ceramics; custom hive model; bees kept out of the hive; home bees only at the hive landmark; new Blender and TouchDesigner landmarks; ceramics landmark moved off the bottom.
 - 2026-11-28 (owner feedback, round 4): Blender pin is the Blender logo; Blender page is three project islands; trees on the nature island keep 0.2 apart (asserted in build_assets.py); deer spots and eyes sit on the body. TD pin is only the screen. Bees page is look-only. Nav: "Planet" renamed Home, subpages link only Home and no longer link to each other. New home hero copy.
+- 2026-11-28: planet zoomed in; home background earthy brown instead of sky; font Bricolage Grotesque → Fredoka. Git tag `before-earthy-style` marks the version before this, to roll back.
 - Own photos: lists in `src/content.js` / `src/bees-content.js`, files in `public/photos/<section>/`. A photo section hides itself while its list is empty.
 - TD palettes are 3-colour swatch cycles (same in GLSL and on CPU) so the swatch shown is the colour you get.

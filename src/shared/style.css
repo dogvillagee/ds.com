@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wdth,wght@75..125,300..700&display=swap");
 
 :root {
   --ink: #1d2433;
@@ -12,7 +12,7 @@
   --muted: #4a5468;
   --radius: 14px;
   --shadow: 4px 4px 0 var(--ink);
-  --font: "Bricolage Grotesque", system-ui, sans-serif;
+  --font: "Fredoka", system-ui, sans-serif;
   color-scheme: light;
 }
 
@@ -141,9 +141,10 @@ button { font: inherit; color: inherit; }
 
 /* ---------- home ---------- */
 .page-home { overflow: hidden; }
-.page-home .stage { background: linear-gradient(180deg, #bfd7ea, #f7e3c4); }
+.page-home { --bg: #D9C3A0; }
+.page-home .stage { background: linear-gradient(180deg, #D9C3A0, #B08A62); }
 /* home headline sits small in the top-left corner so the centred planet stays clear */
-.page-home .hero-copy { top: 84px; bottom: auto; max-width: min(340px, calc(100vw - 48px)); }
+.page-home .hero-copy { top: 84px; bottom: auto; max-width: min(420px, calc(100vw - 48px)); }
 .page-home .display { font-size: clamp(2.2rem, 4vw, 3.8rem); }
 .page-home .lede { font-size: 1.05rem; }
 @media (max-width: 720px) {
