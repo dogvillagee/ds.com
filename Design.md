@@ -93,5 +93,6 @@ UI chrome: 2px ink outlines, hard offset shadow `4px 4px 0 var(--ink)`, radius 1
 - 2026-11-28: nav is one "Home" chip (the old "Daniel" logo and separate Home button merged). Planet pins fade in and out smoothly and skip the hover pop while dragging.
 - 2026-11-28: Fredoka replaced by Unbounded (display) + Figtree (body) after owner feedback: Fredoka felt too soft everywhere.
 - 2026-11-28: one font everywhere (Unbounded); home background browner; Home chip icon is now an earth, as is the favicon.
+- 2026-11-28: planet relief lowered (terrain height 1.3 to 0.75) so it reads flatter and calmer. Pin labels no longer transition `transform` (CSS2DRenderer sets it every frame, so the transition made labels trail their pins); hover lift uses `translate`/`scale` instead.
 - Own photos: lists in `src/content.js` / `src/bees-content.js`, files in `public/photos/<section>/`. A photo section hides itself while its list is empty.
 - TD palettes are 3-colour swatch cycles (same in GLSL and on CPU) so the swatch shown is the colour you get.

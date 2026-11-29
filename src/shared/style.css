@@ -119,11 +119,12 @@ code, kbd, pre, samp { font-family: inherit; }
 .pin {
   cursor: pointer; background: var(--paper); border: 2px solid var(--line); border-radius: 999px;
   padding: 4px 12px; font-weight: 700; font-size: .95rem; box-shadow: 3px 3px 0 var(--ink);
-  white-space: nowrap; transition: transform .3s ease-out, background .3s ease-out, opacity .3s; user-select: none;
+  white-space: nowrap; transition: translate .3s ease-out, scale .3s ease-out, background .3s ease-out, opacity .3s; user-select: none;
 }
-.pin:hover, .pin.hot { background: var(--pollen); transform: translateY(-3px) scale(1.06); }
+/* CSS2DRenderer writes `transform` every frame, so hover uses translate/scale and transform is never transitioned (that made labels trail the pins) */
+.pin:hover, .pin.hot { background: var(--pollen); translate: 0 -3px; scale: 1.06; }
 .pin.hidden { opacity: 0; pointer-events: none; }
-.page-home .pin { transition: transform .3s ease-out, background .3s ease-out; } /* opacity is eased in JS */
+.page-home .pin { transition: translate .3s ease-out, scale .3s ease-out, background .3s ease-out; } /* opacity is eased in JS */
 
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(140%); z-index: 60;

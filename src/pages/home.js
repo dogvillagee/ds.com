@@ -478,7 +478,7 @@ function applySky(hour) {
 }
 
 P = PALETTES.earth;
-terrain = { sea: 0, height: 1.3 };
+terrain = { sea: 0, height: 0.75 }; // low relief: gentle hills, not spikes
 controls.autoRotate = !reducedMotion;
 applySky(10.5);
 noise = new SimplexNoise({ random: rng(SEED) });
